@@ -15,10 +15,12 @@ Press `a` in the Expo terminal to open an available Android emulator. Expo Go su
 
 ## Current foundation
 
-- Expo Router routes live in `src/app/`.
-- Shared design tokens live in `src/theme/`.
-- Feature code will be organized under `src/features/` as each learning area is implemented.
-- The initial screen introduces the KANORA learning direction; lesson flows are planned next.
+- Expo Router routes live in `src/app/`; the root route opens Welcome.
+- Home and Lessons are grouped in `src/app/(tabs)/` with native and web tab navigation.
+- Reusable UI primitives live in `src/components/common/`.
+- Sakura-inspired colors and layout tokens live in `src/theme/` and `src/constants/theme.ts`.
+- The initial Zustand auth store is in `src/store/auth-store.ts`; login and registration are placeholders and do not submit data.
+- Home and Lessons retain their initial KANORA screens. Auth, profile, and navigation placeholders are ready for later implementation.
 
 ## Planned stack
 
