@@ -13,6 +13,7 @@ import { useAppTheme } from '@/theme';
 
 export type ScreenContainerProps = PropsWithChildren<{
   scrollable?: boolean;
+  keyboardAware?: boolean;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
 }>;
@@ -20,6 +21,7 @@ export type ScreenContainerProps = PropsWithChildren<{
 export function ScreenContainer({
   children,
   scrollable = false,
+  keyboardAware = false,
   style,
   contentContainerStyle,
 }: ScreenContainerProps) {
@@ -30,7 +32,8 @@ export function ScreenContainer({
         <ScrollView
           style={styles.width}
           contentContainerStyle={[styles.content, contentContainerStyle]}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={keyboardAware}>
           {children}
         </ScrollView>
       ) : (

@@ -1,6 +1,8 @@
 # KANORA branding asset handoff
 
-The approved KANORA logo was not included in the audited project. Do not use the Expo starter marks in its place.
+`kanora-logo-auth.png` is a crop of the approved KANORA lockup from the supplied visual reference sheet. It is used on the login and registration screens without altering the logo artwork.
+
+The standalone source logo, app icon, and splash artwork have not been supplied as separate assets. Do not use the Expo starter marks in their place.
 
 When the approved source files are available, place and configure them as follows:
 
