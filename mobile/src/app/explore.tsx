@@ -173,6 +173,9 @@ export default function ExploreScreen() {
               <CultureCard key={card.title} {...card} />
             ))}
           </View>
+          <Link href="/culture" asChild>
+            <AppButton label="Discover Japanese culture & food" labelColor={AuthBrand.forestGreen} variant="outline" />
+          </Link>
           <AppCard style={styles.greetingCard}>
             <AppText variant="caption" tone={AuthBrand.peachCoral} style={styles.eyebrow}>A FEW WORDS TO BEGIN</AppText>
             <View style={styles.phraseRow}>

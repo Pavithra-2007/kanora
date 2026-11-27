@@ -65,6 +65,7 @@ export default function RootLayout() {
               <Stack.Screen name="register" />
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="explore" />
+              <Stack.Screen name="culture" />
             </Stack>
           </View>
         </ThemeProvider>
