@@ -14,8 +14,11 @@ import { useAppTheme } from '@/theme';
 
 const routes = [
   { name: 'home', href: '/(tabs)/home', label: 'Home' },
-  { name: 'lessons', href: '/(tabs)/lessons', label: 'Learn' },
-  { name: 'profile', href: '/profile', label: 'Profile' },
+  { name: 'lessons', href: '/(tabs)/lessons', label: 'Lessons' },
+  { name: 'characters', href: '/(tabs)/characters', label: 'Characters' },
+  { name: 'practice', href: '/(tabs)/practice', label: 'Practice' },
+  { name: 'sensei', href: '/(tabs)/sensei', label: 'Sakura Sensei' },
+  { name: 'profile', href: '/(tabs)/profile', label: 'Profile' },
 ] as const;
 
 export default function AppTabs() {
@@ -81,20 +84,24 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     minHeight: 64,
+    flexWrap: 'wrap',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: Spacing.lg,
   },
   navList: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    maxWidth: '100%',
     alignItems: 'center',
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 999,
     padding: Spacing.xxs,
     gap: Spacing.xxs,
   },
-  navButton: { minHeight: 48, minWidth: 88, paddingHorizontal: Spacing.md, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  navButton: { minHeight: 48, minWidth: 72, paddingHorizontal: Spacing.sm, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   slot: { flex: 1 },
   pressed: { opacity: 0.72 },
 });

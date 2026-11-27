@@ -200,7 +200,7 @@ function KanaLearningMap() {
         <AppCard style={[styles.mapComplete, { backgroundColor: theme.successSoft }]}>
           <AppText variant="heading3" tone={theme.success}>🌸 Hiragana basics complete</AppText>
           <AppText variant="bodySmall" tone={theme.secondaryText}>You can revisit every unit any time. Your full Hiragana chart is ready to review, too.</AppText>
-          <Link href={{ pathname: '/kana/[script]/index', params: { script: 'hiragana' } }} asChild>
+          <Link href={{ pathname: '/kana/[script]', params: { script: 'hiragana' } }} asChild>
             <AppButton label="Review the full Hiragana chart" variant="outline" />
           </Link>
         </AppCard>

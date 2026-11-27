@@ -24,11 +24,26 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="lessons">
-        <NativeTabs.Trigger.Label>Learn</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Lessons</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'book', selected: 'book.fill' }}
           md={{ default: 'school', selected: 'school' }}
         />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="characters">
+        <NativeTabs.Trigger.Label>Characters</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'character.book.closed', selected: 'character.book.closed.fill' }} md={{ default: 'translate', selected: 'translate' }} />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="practice">
+        <NativeTabs.Trigger.Label>Practice</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }} md={{ default: 'task_alt', selected: 'task_alt' }} />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="sensei">
+        <NativeTabs.Trigger.Label>Sensei</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'sparkles', selected: 'sparkles' }} md={{ default: 'auto_awesome', selected: 'auto_awesome' }} />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="profile">

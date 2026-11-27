@@ -41,7 +41,7 @@ export default function KanaQuizScreen() {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
         <AppHeader title="Quiz is locked" subtitle="Review the chart first to unlock its quiz." />
-        <Link href={{ pathname: '/kana/[script]/index', params: { script } }} asChild>
+        <Link href={{ pathname: '/kana/[script]', params: { script } }} asChild>
           <AppButton label={`Open ${kanaCharts[script].title} chart`} />
         </Link>
         <Link href="/(tabs)/lessons" asChild><AppButton label="Back to the kana map" variant="ghost" /></Link>
