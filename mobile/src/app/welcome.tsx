@@ -63,7 +63,7 @@ export default function WelcomeScreen() {
 
       <AnimatedEntrance delay={240}>
         <AppCard variant="flat" style={styles.exploreCard}>
-          <AppText variant="heading3" tone={AuthBrand.forestGreen}>Explore KANORA</AppText>
+          <AppText variant="heading3" tone={AuthBrand.forestGreen}>Explore NIHONGO · にほんご</AppText>
           <AppText variant="bodySmall" tone={AuthBrand.muted}>
             Discover Japanese culture, writing systems, and the learning path before you begin.
           </AppText>
