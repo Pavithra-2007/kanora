@@ -1,57 +1,155 @@
-import { View, StyleSheet } from 'react-native';
 import { Link } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
-import { AppButton, AppCard, AppText, BrandPlaceholder, ScreenContainer } from '@/components/common';
+import {
+  AnimatedEntrance,
+  AppButton,
+  AppCard,
+  AppText,
+  SakuraBloom,
+  ScreenContainer,
+} from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
-import { useAppTheme } from '@/theme';
+
+const brand = {
+  blossomPink: '#FFC1CC',
+  peachCoral: '#FFB08A',
+  sageGreen: '#A8C5A0',
+  softCream: '#FFF6E9',
+  forestGreen: '#334236',
+  card: '#FFFCF7',
+  border: '#E8DED1',
+} as const;
 
 export default function WelcomeScreen() {
-  const theme = useAppTheme();
   return (
-    <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <View style={styles.hero}>
-        <AppText variant="caption" tone={theme.secondaryText} style={styles.eyebrow}>
-          YOUR JAPANESE JOURNEY
-        </AppText>
-        <AppText variant="display" tone={theme.primaryDark} style={styles.japanese}>
-          こんにちは
-        </AppText>
-        <BrandPlaceholder style={styles.brand} />
-        <AppText tone={theme.secondaryText} style={styles.description}>
-          Learn Japanese one small step at a time, from your first kana to JLPT N1.
-        </AppText>
-      </View>
+    <ScreenContainer
+      scrollable
+      style={styles.screen}
+      contentContainerStyle={styles.content}>
+      <AnimatedEntrance>
+        <View style={styles.brandRow}>
+          <View style={styles.wordmarkGroup}>
+            <AppText variant="heading3" tone={brand.forestGreen} style={styles.wordmark}>KANORA</AppText>
+            <AppText variant="caption" tone={brand.forestGreen} style={styles.brandCaption}>
+              JAPANESE, ONE PETAL AT A TIME
+            </AppText>
+          </View>
+          <SakuraBloom style={styles.bloom} />
+        </View>
+      </AnimatedEntrance>
 
-      <AppCard style={styles.card}>
-        <AppText variant="caption" tone={theme.primaryDark} style={styles.cardEyebrow}>
-          A FRIENDLY PLACE TO BEGIN
-        </AppText>
-        <AppText variant="subheading">Make a little progress every day.</AppText>
-        <AppText variant="bodySmall" tone={theme.secondaryText}>
-          Start with the basics and grow your confidence at your own pace.
-        </AppText>
-        <Link href="/register" asChild>
-          <AppButton label="Create an account" />
-        </Link>
-        <Link href="/login" asChild>
-          <AppButton label="I already have an account" variant="outline" />
-        </Link>
-      </AppCard>
+      <AnimatedEntrance delay={70}>
+        <View style={styles.hero}>
+          <AppText variant="caption" tone={brand.forestGreen} style={styles.eyebrow}>
+            YOUR JOURNEY STARTS HERE
+          </AppText>
+          <AppText variant="heading1" tone={brand.forestGreen}>
+            こんにちは
+          </AppText>
+          <AppText variant="bodyMedium" tone={brand.forestGreen} style={styles.tagline}>
+            A little Japanese, a little every day.
+          </AppText>
+        </View>
+      </AnimatedEntrance>
 
-      <Link href="/home" asChild>
-        <AppButton label="Explore KANORA" variant="ghost" />
-      </Link>
+      <AnimatedEntrance delay={140}>
+        <AppCard style={styles.welcomeCard}>
+          <View style={styles.cardAccentRow}>
+            <View style={styles.accentDot} />
+            <AppText variant="caption" tone={brand.forestGreen} style={styles.cardEyebrow}>
+              GROW AT YOUR OWN PACE
+            </AppText>
+          </View>
+          <AppText variant="heading3" tone={brand.forestGreen} style={styles.cardTitle}>
+            Your Japanese story begins with one small step.
+          </AppText>
+          <AppText variant="bodySmall" tone={brand.forestGreen} style={styles.cardDescription}>
+            Explore kana, build confidence, and make a little progress every day with KANORA.
+          </AppText>
+
+          <View style={styles.actions}>
+            <Link href="/register" asChild>
+              <AppButton
+                label="CREATE ACCOUNT"
+                labelColor={brand.forestGreen}
+                style={styles.createButton}
+              />
+            </Link>
+            <Link href="/login" asChild>
+              <AppButton
+                label="I ALREADY HAVE AN ACCOUNT"
+                variant="secondary"
+                style={styles.loginButton}
+              />
+            </Link>
+          </View>
+        </AppCard>
+      </AnimatedEntrance>
+
+      <AnimatedEntrance delay={210}>
+        <Link href="/home" asChild>
+          <AppButton label="Explore KANORA" variant="ghost" style={styles.exploreButton} />
+        </Link>
+      </AnimatedEntrance>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { justifyContent: 'center', paddingVertical: Spacing.xl },
-  hero: { gap: Spacing.sm, paddingVertical: Spacing.md },
-  eyebrow: { letterSpacing: 2, fontWeight: '700' },
-  japanese: { marginTop: Spacing.sm },
-  brand: { marginTop: Spacing.xs },
-  description: { maxWidth: 420 },
-  card: { gap: Spacing.md, borderRadius: BorderRadius.xl },
-  cardEyebrow: { letterSpacing: 1.4, fontWeight: '700' },
+  screen: { backgroundColor: brand.softCream },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
+    gap: Spacing.md,
+  },
+  brandRow: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  wordmarkGroup: { flex: 1, gap: 1 },
+  wordmark: { letterSpacing: 2.2, lineHeight: 26 },
+  brandCaption: { letterSpacing: 0.7, fontWeight: '700' },
+  bloom: { fontSize: 30, lineHeight: 36, color: brand.blossomPink },
+  hero: { gap: Spacing.xs, paddingTop: Spacing.xs, paddingBottom: Spacing.xs },
+  eyebrow: { letterSpacing: 1.5, fontWeight: '700' },
+  tagline: { fontWeight: '500' },
+  welcomeCard: {
+    gap: Spacing.sm,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.xl,
+    backgroundColor: brand.card,
+    borderColor: brand.border,
+  },
+  cardAccentRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  accentDot: {
+    width: 9,
+    height: 9,
+    borderRadius: BorderRadius.pill,
+    backgroundColor: brand.peachCoral,
+  },
+  cardEyebrow: { letterSpacing: 1.1, fontWeight: '700' },
+  cardTitle: { lineHeight: 27 },
+  cardDescription: { lineHeight: 21 },
+  actions: { gap: Spacing.sm, paddingTop: Spacing.xs },
+  createButton: {
+    minHeight: 54,
+    backgroundColor: brand.blossomPink,
+    borderWidth: 1,
+    borderColor: brand.blossomPink,
+    borderRadius: BorderRadius.md,
+  },
+  loginButton: {
+    minHeight: 52,
+    backgroundColor: brand.softCream,
+    borderWidth: 1,
+    borderColor: brand.sageGreen,
+    borderRadius: BorderRadius.md,
+  },
+  exploreButton: { alignSelf: 'center' },
 });

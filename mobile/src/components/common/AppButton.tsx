@@ -4,6 +4,7 @@ import {
   StyleSheet,
   type PressableProps,
   type PressableStateCallbackType,
+  type ColorValue,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -20,6 +21,8 @@ export type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /** Optional text and loading-indicator color override for accessible custom button palettes. */
+  labelColor?: ColorValue;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -28,6 +31,7 @@ export function AppButton({
   variant = 'primary',
   size = 'regular',
   loading = false,
+  labelColor,
   disabled = false,
   style,
   accessibilityLabel,
@@ -64,9 +68,9 @@ export function AppButton({
       style={pressableStyle}
       {...props}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? theme.onPrimary : theme.primary} />
+        <ActivityIndicator color={labelColor ?? (variant === 'primary' ? theme.onPrimary : theme.primary)} />
       ) : (
-        <AppText variant="button" tone={buttonTextColor(theme)[variant]}>
+        <AppText variant="button" tone={labelColor ?? buttonTextColor(theme)[variant]}>
           {label}
         </AppText>
       )}
