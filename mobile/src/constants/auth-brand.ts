@@ -1,11 +1,18 @@
+import { themes } from '../theme/colors';
+
+/** Brand aliases mapped to the shared semantic palette to prevent UI color drift. */
 export const AuthBrand = {
-  blossomPink: '#FFC1CC',
-  peachCoral: '#FFB08A',
-  sageGreen: '#A8C5A0',
-  softCream: '#FFF6E9',
-  forestGreen: '#334236',
-  muted: '#6E716A',
-  surface: '#FFFEFB',
-  border: '#E9E0D5',
-  error: '#A33F46',
+  blossomPink: themes.light.primary,
+  blossomSoft: themes.light.primarySoft,
+  peachCoral: themes.light.secondary,
+  peachSoft: themes.light.peachSoft,
+  sageGreen: themes.light.sage,
+  sageSoft: themes.light.sageSoft,
+  softCream: themes.light.background,
+  forestGreen: themes.light.text,
+  muted: themes.light.secondaryText,
+  surface: themes.light.surface,
+  border: themes.light.border,
+  error: themes.light.error,
+  errorSoft: themes.light.errorSoft,
 } as const;

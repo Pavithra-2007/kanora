@@ -8,7 +8,7 @@ import {
 } from 'expo-router/ui';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, BrandPlaceholder } from '@/components/common';
+import { AppText, AuthBrandLogo } from '@/components/common';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAppTheme } from '@/theme';
 
@@ -28,7 +28,7 @@ export default function AppTabs() {
       <View style={[styles.shell, { backgroundColor: theme.background }]}>
         <View style={styles.topBar}>
           <View style={styles.topBarInner}>
-            <BrandPlaceholder />
+            <View style={styles.brand}><AuthBrandLogo maxWidth={144} /></View>
             <TabList asChild>
               <NavigationList>
                 {routes.map((route) => (
@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.lg,
   },
+  brand: { width: 144, height: 72, justifyContent: 'center' },
   navList: {
     flexDirection: 'row',
     flexWrap: 'wrap',

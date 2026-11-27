@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { authRouter } from './controllers/auth-controller.js';
 import { lessonRouter } from './controllers/lesson-controller.js';
+import { senseiRouter } from './controllers/sensei-controller.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { ApiError } from './utils/errors.js';
 
@@ -40,6 +41,7 @@ app.use('/api/auth', authLimiter, (req, _res, next) => {
   next();
 }, authRouter);
 app.use('/api/lessons', lessonRouter);
+app.use('/api/sensei', senseiRouter);
 
 app.use((_req, _res, next) => next(new ApiError(404, 'NOT_FOUND', 'This API route was not found.')));
 

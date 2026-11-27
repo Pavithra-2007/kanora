@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -10,14 +9,14 @@ import { SpeakJapaneseButton } from '@/features/kana/components/SpeakJapaneseBut
 import { useAppTheme } from '@/theme';
 
 const foods = [
-  { id: 'sushi', japanese: '寿司', romaji: 'sushi', name: 'Sushi', photo: 'JapanesFood.jpg', description: 'Vinegared rice paired with fish, vegetables, or egg.', ingredients: 'Sushi rice · nori · cucumber · cooked egg or fish', steps: ['Season cooked rice with a little rice vinegar.', 'Place a small portion with your chosen filling.', 'Shape gently and serve with soy sauce if you like.'], color: '#FBE8EC' },
-  { id: 'ramen', japanese: 'ラーメン', romaji: 'rāmen', name: 'Ramen', photo: 'Bowl_of_ramen.jpg', description: 'Noodles served in a savoury broth with toppings.', ingredients: 'Ramen noodles · broth · spring onion · egg · vegetables', steps: ['Warm the broth in a pot.', 'Cook noodles as directed on their packet.', 'Add noodles and toppings to a bowl, then pour over broth.'], color: '#FFF0E5' },
-  { id: 'onigiri', japanese: 'おにぎり', romaji: 'onigiri', name: 'Onigiri', photo: 'Three-onigiris.jpg', description: 'A portable rice ball, often wrapped with nori.', ingredients: 'Warm rice · nori · sesame · optional cooked filling', steps: ['Wet clean hands and add a little salt.', 'Shape rice around a small filling into a triangle.', 'Wrap with nori and enjoy fresh.'], color: '#EFF4EC' },
-  { id: 'tempura', japanese: '天ぷら', romaji: 'tempura', name: 'Tempura', photo: 'Tempura.JPG', description: 'Lightly battered vegetables or seafood, cooked until crisp.', ingredients: 'Vegetables · flour · cold water · dipping sauce', steps: ['Mix flour and cold water briefly for a light batter.', 'Coat vegetables in a thin layer.', 'Cook in hot oil until crisp with adult supervision.'], color: '#FFF0E5' },
-  { id: 'takoyaki', japanese: 'たこ焼き', romaji: 'takoyaki', name: 'Takoyaki', photo: 'Takoyaki.jpg', description: 'Round Osaka-style savoury bites, traditionally filled with octopus.', ingredients: 'Batter · cooked octopus · spring onion · takoyaki sauce', steps: ['Pour batter into a takoyaki pan.', 'Add small pieces of filling and spring onion.', 'Turn as they cook until golden; ask an adult to handle the hot pan.'], color: '#FBE8EC' },
-  { id: 'udon', japanese: 'うどん', romaji: 'udon', name: 'Udon', photo: 'Udon-M1336.jpg', description: 'Thick wheat noodles served hot in broth or chilled with a dip.', ingredients: 'Udon noodles · dashi-style broth · spring onion · tofu', steps: ['Prepare the broth and warm it gently.', 'Boil or warm noodles following the packet directions.', 'Serve together with spring onion and tofu.'], color: '#EFF4EC' },
-  { id: 'matcha', japanese: '抹茶スイーツ', romaji: 'matcha suītsu', name: 'Matcha desserts', photo: 'Matcha_parfait_at_dessert_parlour_in_Brisbane.jpg', description: 'Sweets flavoured with finely ground green tea powder.', ingredients: 'Matcha · milk or yoghurt · ice cream · fruit · granola', steps: ['Whisk a little matcha with warm water until smooth.', 'Layer yoghurt or ice cream with fruit and granola.', 'Drizzle the matcha mixture on top.'], color: '#EFF4EC' },
-  { id: 'mochi', japanese: 'もち', romaji: 'mochi', name: 'Mochi', photo: 'Mochi_with_Red_bean_paste_filling.jpg', description: 'Soft, chewy rice cakes enjoyed in many sweet and savoury ways.', ingredients: 'Mochiko or glutinous rice · water · optional red bean paste', steps: ['Mix rice flour and water into a smooth batter.', 'Steam or microwave in short intervals, stirring carefully.', 'Cool until safe to handle and shape with filling.'], color: '#FBE8EC' },
+  { id: 'sushi', japanese: '寿司', romaji: 'sushi', name: 'Sushi', glyph: '🍣', description: 'Vinegared rice paired with fish, vegetables, or egg.', ingredients: 'Sushi rice · nori · cucumber · cooked egg or fish', steps: ['Season cooked rice with a little rice vinegar.', 'Place a small portion with your chosen filling.', 'Shape gently and serve with soy sauce if you like.'], color: '#FBE8EC' },
+  { id: 'ramen', japanese: 'ラーメン', romaji: 'rāmen', name: 'Ramen', glyph: '🍜', description: 'Noodles served in a savoury broth with toppings.', ingredients: 'Ramen noodles · broth · spring onion · egg · vegetables', steps: ['Warm the broth in a pot.', 'Cook noodles as directed on their packet.', 'Add noodles and toppings to a bowl, then pour over broth.'], color: '#FFF0E5' },
+  { id: 'onigiri', japanese: 'おにぎり', romaji: 'onigiri', name: 'Onigiri', glyph: '🍙', description: 'A portable rice ball, often wrapped with nori.', ingredients: 'Warm rice · nori · sesame · optional cooked filling', steps: ['Wet clean hands and add a little salt.', 'Shape rice around a small filling into a triangle.', 'Wrap with nori and enjoy fresh.'], color: '#EFF4EC' },
+  { id: 'tempura', japanese: '天ぷら', romaji: 'tempura', name: 'Tempura', glyph: '🍤', description: 'Lightly battered vegetables or seafood, cooked until crisp.', ingredients: 'Vegetables · flour · cold water · dipping sauce', steps: ['Mix flour and cold water briefly for a light batter.', 'Coat vegetables in a thin layer.', 'Cook in hot oil until crisp with adult supervision.'], color: '#FFF0E5' },
+  { id: 'takoyaki', japanese: 'たこ焼き', romaji: 'takoyaki', name: 'Takoyaki', glyph: '🐙', description: 'Round Osaka-style savoury bites, traditionally filled with octopus.', ingredients: 'Batter · cooked octopus · spring onion · takoyaki sauce', steps: ['Pour batter into a takoyaki pan.', 'Add small pieces of filling and spring onion.', 'Turn as they cook until golden; ask an adult to handle the hot pan.'], color: '#FBE8EC' },
+  { id: 'udon', japanese: 'うどん', romaji: 'udon', name: 'Udon', glyph: '🍲', description: 'Thick wheat noodles served hot in broth or chilled with a dip.', ingredients: 'Udon noodles · dashi-style broth · spring onion · tofu', steps: ['Prepare the broth and warm it gently.', 'Boil or warm noodles following the packet directions.', 'Serve together with spring onion and tofu.'], color: '#EFF4EC' },
+  { id: 'matcha', japanese: '抹茶スイーツ', romaji: 'matcha suītsu', name: 'Matcha desserts', glyph: '🍵', description: 'Sweets flavoured with finely ground green tea powder.', ingredients: 'Matcha · milk or yoghurt · ice cream · fruit · granola', steps: ['Whisk a little matcha with warm water until smooth.', 'Layer yoghurt or ice cream with fruit and granola.', 'Drizzle the matcha mixture on top.'], color: '#EFF4EC' },
+  { id: 'mochi', japanese: 'もち', romaji: 'mochi', name: 'Mochi', glyph: '🍡', description: 'Soft, chewy rice cakes enjoyed in many sweet and savoury ways.', ingredients: 'Mochiko or glutinous rice · water · optional red bean paste', steps: ['Mix rice flour and water into a smooth batter.', 'Steam or microwave in short intervals, stirring carefully.', 'Cool until safe to handle and shape with filling.'], color: '#FBE8EC' },
 ] as const;
 
 const traditions = [
@@ -38,10 +37,6 @@ const phrases = [
   ['ありがとうございます', 'arigatō gozaimasu', 'Thank you'],
 ] as const;
 
-function commonsImage(fileName: string) {
-  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=900`;
-}
-
 export default function CultureScreen() {
   const theme = useAppTheme();
   const [openRecipe, setOpenRecipe] = useState<string | null>(null);
@@ -61,11 +56,15 @@ export default function CultureScreen() {
           <View style={styles.sectionHeading}><AppText variant="heading2">A table in Japan</AppText><AppText variant="bodySmall" tone={theme.secondaryText}>Eight familiar dishes with simple home-style ideas.</AppText></View>
           {foods.map((food, index) => {
             const expanded = openRecipe === food.id;
-            const fileLabel = food.photo.replaceAll('_', ' ');
             return (
               <AnimatedEntrance key={food.id} delay={index * 25}>
                 <AppCard style={styles.foodCard}>
-                  <Image source={{ uri: commonsImage(food.photo) }} contentFit="cover" accessibilityLabel={`${food.name} Japanese dish`} style={styles.foodImage} />
+                  <View accessible accessibilityRole="image" accessibilityLabel={`${food.name} illustration`} style={[styles.foodArt, { backgroundColor: food.color }]}>
+                    <View style={[styles.foodPlate, { borderColor: theme.surface }]}>
+                      <AppText variant="display" accessibilityLabel={food.name}>{food.glyph}</AppText>
+                    </View>
+                    <AppText variant="caption" tone={theme.primaryDark} style={styles.foodArtLabel}>KANORA · FOOD NOTES</AppText>
+                  </View>
                   <View style={styles.foodCopy}>
                     <AppText variant="caption" tone={theme.primaryDark}>{food.japanese} · {food.romaji}</AppText>
                     <AppText variant="heading3">{food.name}</AppText>
@@ -77,9 +76,6 @@ export default function CultureScreen() {
                       <AppText variant="bodyMedium">A simple home-style idea</AppText>
                       {food.steps.map((step, stepIndex) => <AppText key={step} variant="bodySmall" tone={theme.secondaryText}>{stepIndex + 1}. {step}</AppText>)}
                     </View> : null}
-                    <Link href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(fileLabel).replaceAll('%20', '_')}` as `https://${string}`} asChild>
-                      <AppButton label="Photo source & license ↗" variant="ghost" size="small" />
-                    </Link>
                   </View>
                 </AppCard>
               </AnimatedEntrance>
@@ -112,12 +108,6 @@ export default function CultureScreen() {
         </View>
       </AnimatedEntrance>
 
-      <AppCard variant="flat" style={styles.sourceCard}>
-        <AppText variant="heading3">Keep exploring</AppText>
-        <AppText variant="bodySmall" tone={theme.secondaryText}>Food and customs references: Japan National Tourism Organization.</AppText>
-        <Link href="https://www.japan.travel/en/guide/japanese-food-etiquette/" asChild><AppButton label="Japanese food & etiquette ↗" variant="ghost" size="small" /></Link>
-        <Link href="https://www.japan.travel/en/guide/japans-cultural-heritage/" asChild><AppButton label="Traditional arts & culture ↗" variant="ghost" size="small" /></Link>
-      </AppCard>
       <Link href="/explore" asChild><AppButton label="Back to NIHONGO" variant="outline" /></Link>
     </ScreenContainer>
   );
@@ -129,12 +119,13 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.md },
   sectionHeading: { gap: Spacing.xs },
   foodCard: { overflow: 'hidden', padding: 0 },
-  foodImage: { width: '100%', height: 170, backgroundColor: '#FBE8EC' },
+  foodArt: { width: '100%', height: 170, alignItems: 'center', justifyContent: 'center', gap: Spacing.xs },
+  foodPlate: { width: 116, height: 116, borderRadius: BorderRadius.pill, borderWidth: 8, backgroundColor: '#FFFFFFB8', alignItems: 'center', justifyContent: 'center' },
+  foodArtLabel: { letterSpacing: 1.1, fontWeight: '700' },
   foodCopy: { padding: Spacing.md, gap: Spacing.sm },
   recipe: { gap: Spacing.xs, borderRadius: BorderRadius.md, padding: Spacing.md },
   traditionGrid: { gap: Spacing.sm },
   traditionCard: { gap: Spacing.xs, backgroundColor: '#FFF9F4' },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   phraseCopy: { flex: 1, gap: Spacing.xxs },
-  sourceCard: { gap: Spacing.xs },
 });

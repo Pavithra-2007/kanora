@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
-import { Spacing } from '@/constants/theme';
+import { BorderRadius, Spacing } from '@/constants/theme';
 import { isKanaScript, kanaCharts, type KanaCell, type KanaRow } from '@/features/kana/kana-data';
 import { SpeakJapaneseButton } from '@/features/kana/components/SpeakJapaneseButton';
 import { useKanaProgressStore } from '@/store/kana-progress-store';
@@ -231,13 +231,13 @@ const styles = StyleSheet.create({
   chartRow: { gap: Spacing.xs },
   rowLabel: { fontWeight: '600', paddingLeft: Spacing.xs },
   cells: { flexDirection: 'row', gap: Spacing.xs },
-  kanaCell: { flex: 1, minHeight: 58, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  kanaCell: { flex: 1, minHeight: 62, borderWidth: 1, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center', gap: Spacing.xxs },
   kanaCharacter: { fontSize: 22, lineHeight: 28 },
-  romaji: { fontSize: 10, lineHeight: 13 },
-  emptyCell: { flex: 1, minHeight: 58 },
+  romaji: { fontSize: 12, lineHeight: 16 },
+  emptyCell: { flex: 1, minHeight: 62 },
   exampleSection: { gap: Spacing.sm },
   exampleCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.md },
-  exampleGlyph: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  exampleGlyph: { width: 42, height: 42, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },
   exampleCopy: { flex: 1, gap: 2 },
   comboRow: { gap: Spacing.xs },
   finishCard: { gap: Spacing.md, marginTop: Spacing.sm },

@@ -8,6 +8,8 @@ const schema = z.object({
   MONGODB_URI: z.string().min(1),
   JWT_ACCESS_SECRET: z.string().min(32),
   CORS_ORIGINS: z.string().default('http://localhost:8081,http://127.0.0.1:8081'),
+  OPENAI_API_KEY: z.preprocess((value) => typeof value === 'string' && value.trim() === '' ? undefined : value, z.string().min(1).optional()),
+  OPENAI_MODEL: z.string().trim().min(1).default('gpt-4o-mini'),
 });
 
 const result = schema.safeParse(process.env);

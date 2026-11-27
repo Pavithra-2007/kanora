@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AnimatedEntrance, AnswerFeedback, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { Spacing } from '@/constants/theme';
@@ -107,23 +107,6 @@ export default function LessonScreen() {
         </View>
       ) : null}
 
-      <AnimatedEntrance delay={250}>
-      <View style={styles.referenceSection}>
-        <AppText variant="heading2">References</AppText>
-        <AppText variant="bodySmall" tone={theme.secondaryText}>
-          KANORA’s examples are original. These sources guide level scope and beginner teaching approach.
-        </AppText>
-        {item.references.map((reference) => (
-          <Pressable key={reference.id} onPress={() => void Linking.openURL(reference.url)} accessibilityRole="link">
-            <AppCard variant="outlined" style={styles.referenceCard}>
-              <AppText variant="subheading" tone={theme.primaryDark}>{reference.title}</AppText>
-              <AppText variant="caption" tone={theme.secondaryText}>{reference.publisher}</AppText>
-              <AppText variant="bodySmall">{reference.usedFor}</AppText>
-            </AppCard>
-          </Pressable>
-        ))}
-      </View>
-      </AnimatedEntrance>
     </ScreenContainer>
   );
 }
@@ -138,6 +121,4 @@ const styles = StyleSheet.create({
   exerciseSection: { gap: Spacing.md, marginTop: Spacing.md },
   exerciseCard: { gap: Spacing.sm },
   option: { minHeight: 46, borderWidth: 1, borderRadius: 12, justifyContent: 'center', paddingHorizontal: Spacing.md },
-  referenceSection: { gap: Spacing.sm, marginTop: Spacing.md },
-  referenceCard: { gap: Spacing.xs },
 });

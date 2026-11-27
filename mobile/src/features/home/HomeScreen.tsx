@@ -7,10 +7,10 @@ import {
   AnimatedEntrance,
   AppHeader,
   AppText,
-  BrandPlaceholder,
   ScreenContainer,
   SakuraBloom,
 } from '@/components/common';
+import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { useAppTheme } from '@/theme';
 
@@ -21,7 +21,7 @@ export default function HomeScreen() {
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
         <View style={styles.topBar}>
-          <BrandPlaceholder />
+          <View style={styles.brand}><AuthBrandLogo maxWidth={144} /></View>
           <SakuraBloom />
           <Link href="/profile" asChild>
             <AppButton
@@ -114,6 +114,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   content: { paddingVertical: Spacing.xl, gap: Spacing.xl },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { width: 144, height: 72, justifyContent: 'center' },
   profileButton: { minWidth: 88 },
   header: { marginTop: Spacing.xs },
   heroCard: { gap: Spacing.lg, borderRadius: BorderRadius.xl, padding: Spacing.xl },

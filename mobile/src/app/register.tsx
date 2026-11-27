@@ -14,7 +14,7 @@ import {
 import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
 import { PasswordVisibilityInput } from '@/components/common/PasswordVisibilityInput';
 import { AuthBrand } from '@/constants/auth-brand';
-import { Spacing } from '@/constants/theme';
+import { BorderRadius, Spacing } from '@/constants/theme';
 import { getAuthErrorMessage, registerAccount } from '@/services/auth-api';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: Spacing.md,
     padding: Spacing.lg,
-    borderRadius: 24,
+    borderRadius: BorderRadius.lg,
     backgroundColor: AuthBrand.surface,
     borderColor: AuthBrand.border,
   },
@@ -212,8 +212,8 @@ const styles = StyleSheet.create({
   errorBox: {
     borderLeftWidth: 3,
     borderLeftColor: AuthBrand.error,
-    borderRadius: 12,
-    backgroundColor: '#FFF0EE',
+    borderRadius: BorderRadius.sm,
+    backgroundColor: AuthBrand.errorSoft,
     padding: Spacing.md,
   },
   primaryButton: {
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     backgroundColor: AuthBrand.blossomPink,
     borderWidth: 1,
     borderColor: AuthBrand.blossomPink,
-    borderRadius: 16,
+    borderRadius: BorderRadius.md,
   },
   footer: { alignItems: 'center', gap: Spacing.xxs },
   footerLinkRow: {

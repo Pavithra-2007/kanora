@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   levelList: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.xs },
   levelItem: { flex: 1, alignItems: 'center', gap: Spacing.xs },
   levelMarker: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  levelLabel: { textAlign: 'center', fontSize: 10, lineHeight: 14 },
+  levelLabel: { textAlign: 'center', fontSize: 12, lineHeight: 16 },
   sectionTitle: { gap: Spacing.xs, marginTop: Spacing.sm },
   mapSection: { gap: Spacing.md, marginTop: Spacing.sm },
   mapNode: { minHeight: 90, borderWidth: 1, borderRadius: 20, padding: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
