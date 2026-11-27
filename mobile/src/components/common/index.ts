@@ -13,3 +13,4 @@ export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { BrandPlaceholder } from './BrandPlaceholder';
 export { AnimatedEntrance, type AnimatedEntranceProps } from './AnimatedEntrance';
 export { SakuraBloom } from './SakuraBloom';
+export { AnswerFeedback } from './AnswerFeedback';

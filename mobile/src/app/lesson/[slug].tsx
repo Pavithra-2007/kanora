@@ -3,7 +3,7 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { AnimatedEntrance, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AnimatedEntrance, AnswerFeedback, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { Spacing } from '@/constants/theme';
 import { fetchLesson } from '@/services/lesson-api';
 import { useAppTheme } from '@/theme';
@@ -95,11 +95,11 @@ export default function LessonScreen() {
                     </Pressable>
                   );
                 })}
-                {selected !== undefined ? (
-                  <AppText variant="bodySmall" tone={selected === exercise.answerIndex ? theme.success : theme.error} accessibilityRole="alert">
-                    {selected === exercise.answerIndex ? 'That’s right. ' : 'Not quite. '}{exercise.explanation}
-                  </AppText>
-                ) : null}
+                {selected !== undefined ? <AnswerFeedback
+                  key={`${exercise.id}-${selected}`}
+                  correct={selected === exercise.answerIndex}
+                  message={`${selected === exercise.answerIndex ? 'That’s right. ' : 'Not quite. '}${exercise.explanation}`}
+                /> : null}
               </AppCard>
               </AnimatedEntrance>
             );

@@ -2,7 +2,7 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AnswerFeedback, AppButton, AppCard, AppHeader, AppText, SakuraBloom, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { Spacing } from '@/constants/theme';
 import { createKanaQuiz, isKanaScript, kanaCharts } from '@/features/kana/kana-data';
@@ -40,7 +40,7 @@ export default function KanaQuizScreen() {
   if (!canTakeQuiz) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title="Quiz is locked" subtitle="Review the chart first to unlock its quiz." />
+        <AppHeader title="Quiz is locked" subtitle={script === 'katakana' && !progress.hiragana.quizPassed ? 'Complete the Hiragana learning path first.' : 'Review the chart first to unlock its quiz.'} />
         <Link href={{ pathname: '/kana/[script]', params: { script } }} asChild>
           <AppButton label={`Open ${kanaCharts[script].title} chart`} />
         </Link>
@@ -82,6 +82,7 @@ export default function KanaQuizScreen() {
         <AnimatedEntrance>
           <AppCard style={[styles.resultCard, { backgroundColor: passed ? theme.successSoft : theme.surface }]}>
             <AppText variant="display" tone={passed ? theme.success : theme.primaryDark}>{passed ? '🌸' : 'もう一度'}</AppText>
+            {passed ? <View style={styles.celebration}><SakuraBloom style={styles.bloom} /><AppText variant="bodyMedium" tone={theme.success}>Your practice is taking root.</AppText></View> : null}
             <AppText variant="heading2" tone={passed ? theme.success : theme.text}>{passed ? 'Great work!' : 'Let’s try once more'}</AppText>
             <AppText variant="bodyMedium" tone={theme.secondaryText}>
               {correctCount} of {questions.length} correct · {resultPercent}%
@@ -145,11 +146,11 @@ export default function KanaQuizScreen() {
               );
             })}
           </View>
-          {selectedOption !== null ? (
-            <AppText variant="bodySmall" tone={selectedIsCorrect ? theme.success : theme.error} accessibilityRole="alert">
-              {selectedIsCorrect ? 'That’s right! Nice reading.' : `Not quite. ${currentQuestion.character} is ${currentQuestion.options[currentQuestion.answerIndex]}.`}
-            </AppText>
-          ) : null}
+          {selectedOption !== null ? <AnswerFeedback
+            key={`${currentQuestion.id}-${selectedOption}`}
+            correct={selectedIsCorrect}
+            message={selectedIsCorrect ? 'That’s right. Nice reading.' : `Not quite. ${currentQuestion.character} is ${currentQuestion.options[currentQuestion.answerIndex]}.`}
+          /> : null}
           {selectedOption !== null ? (
             <AppButton label={questionIndex === questions.length - 1 ? 'See my result' : 'Next question'} onPress={goNext} />
           ) : null}
@@ -169,4 +170,6 @@ const styles = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   option: { minWidth: '46%', minHeight: 56, flexGrow: 1, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   resultCard: { gap: Spacing.md, alignItems: 'stretch', paddingVertical: Spacing.xl },
+  celebration: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, justifyContent: 'center' },
+  bloom: { fontSize: 26, lineHeight: 30 },
 });
