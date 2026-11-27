@@ -53,6 +53,10 @@ Registration and login are real API operations and will show a connection error 
 
 The backend stores the original lesson set from `backend/src/content/n5-lessons.ts`. Run `npm run seed:lessons` from `backend/` after configuring MongoDB. The Expo Learn tab reads the published N5 lesson list from `/api/lessons`; each lesson has examples, a quick check, and linked references. See `../docs/CONTENT_REFERENCES.md` for the sourcing and content policy.
 
+## Kana learning map
+
+The Learn tab starts with separate Hiragana and Katakana chart stops. Each chart includes the basic gojūon, voiced sounds, yōon combinations, and example words with romaji and meanings. Each script has a separate 10-question quiz; an 80% score unlocks the next map stop. Chart completion and quiz results are stored on the device with SecureStore on iOS/Android and local storage on web; progress is not synced to the account yet.
+
 ## Phase 1 verification
 
 - `npx tsc --noEmit` — passed.

@@ -3,7 +3,7 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AnimatedEntrance, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { Spacing } from '@/constants/theme';
 import { fetchLesson } from '@/services/lesson-api';
 import { useAppTheme } from '@/theme';
@@ -30,18 +30,25 @@ export default function LessonScreen() {
   const item = lesson.data;
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <Link href="/(tabs)/lessons" asChild><AppButton label="All lessons" variant="ghost" size="small" /></Link>
-      <AppHeader title={item.title} subtitle={`${item.level} · ${item.estimatedMinutes} minutes`} />
+      <AnimatedEntrance>
+        <Link href="/(tabs)/lessons" asChild><AppButton label="All lessons" variant="ghost" size="small" /></Link>
+      </AnimatedEntrance>
+      <AnimatedEntrance delay={50}>
+        <AppHeader title={item.title} subtitle={`${item.level} · ${item.estimatedMinutes} minutes`} />
+      </AnimatedEntrance>
 
+      <AnimatedEntrance delay={100}>
       <AppCard style={styles.objectives}>
         <AppText variant="heading3">By the end, you can…</AppText>
         {item.learningObjectives.map((objective) => (
           <AppText key={objective} variant="bodySmall" tone={theme.secondaryText}>•  {objective}</AppText>
         ))}
       </AppCard>
+      </AnimatedEntrance>
 
-      {item.content.map((entry) => (
-        <AppCard key={entry.id} style={styles.contentCard}>
+      {item.content.map((entry, index) => (
+        <AnimatedEntrance key={entry.id} delay={140 + index * 45}>
+        <AppCard style={styles.contentCard}>
           <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>{entry.contentType.toUpperCase()}</AppText>
           <AppText variant="heading2" style={styles.japanese}>{entry.japaneseText}</AppText>
           {entry.romaji ? <AppText variant="bodySmall" tone={theme.secondaryText}>{entry.romaji}</AppText> : null}
@@ -57,6 +64,7 @@ export default function LessonScreen() {
           ) : null}
           {entry.note ? <AppText variant="caption" tone={theme.secondaryText}>{entry.note}</AppText> : null}
         </AppCard>
+        </AnimatedEntrance>
       ))}
 
       {item.exercises.length ? (
@@ -65,7 +73,8 @@ export default function LessonScreen() {
           {item.exercises.map((exercise, index) => {
             const selected = answers[exercise.id];
             return (
-              <AppCard key={exercise.id} style={styles.exerciseCard}>
+              <AnimatedEntrance key={exercise.id} delay={80 + index * 70}>
+              <AppCard style={styles.exerciseCard}>
                 <AppText variant="caption" tone={theme.primaryDark}>QUESTION {index + 1}</AppText>
                 <AppText variant="subheading">{exercise.question}</AppText>
                 {exercise.options.map((option, optionIndex) => {
@@ -92,11 +101,13 @@ export default function LessonScreen() {
                   </AppText>
                 ) : null}
               </AppCard>
+              </AnimatedEntrance>
             );
           })}
         </View>
       ) : null}
 
+      <AnimatedEntrance delay={250}>
       <View style={styles.referenceSection}>
         <AppText variant="heading2">References</AppText>
         <AppText variant="bodySmall" tone={theme.secondaryText}>
@@ -112,6 +123,7 @@ export default function LessonScreen() {
           </Pressable>
         ))}
       </View>
+      </AnimatedEntrance>
     </ScreenContainer>
   );
 }

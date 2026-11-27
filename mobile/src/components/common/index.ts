@@ -1,6 +1,7 @@
 export { AppButton, type AppButtonProps } from './AppButton';
 export { AppDivider } from './AppDivider';
 export { AppHeader, type AppHeaderProps } from './AppHeader';
+export { AuthBrandLogo } from './AuthBrandLogo';
 export { AppIcon, type AppIconProps } from './AppIcon';
 export { AppCard, type AppCardProps } from './AppCard';
 export { AppInput, type AppInputProps } from './AppInput';
@@ -10,3 +11,5 @@ export { LoadingIndicator, type LoadingIndicatorProps } from './LoadingIndicator
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { BrandPlaceholder } from './BrandPlaceholder';
+export { AnimatedEntrance, type AnimatedEntranceProps } from './AnimatedEntrance';
+export { SakuraBloom } from './SakuraBloom';

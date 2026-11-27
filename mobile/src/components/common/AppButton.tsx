@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   type PressableProps,
@@ -8,6 +9,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useState } from 'react';
 
 import { AppText } from './AppText';
 import { BorderRadius, Spacing } from '@/constants/theme';
@@ -35,10 +37,21 @@ export function AppButton({
   disabled = false,
   style,
   accessibilityLabel,
+  onPressIn,
+  onPressOut,
   ...props
 }: AppButtonProps) {
   const theme = useAppTheme();
   const isDisabled = disabled || loading;
+  const [scale] = useState(() => new Animated.Value(1));
+  const animateScale = (toValue: number) => {
+    Animated.spring(scale, {
+      toValue,
+      speed: 30,
+      bounciness: 4,
+      useNativeDriver: true,
+    }).start();
+  };
   const pressableStyle = (state: PressableStateCallbackType) => [
     styles.button,
     {
@@ -60,21 +73,31 @@ export function AppButton({
   ];
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      disabled={isDisabled}
-      style={pressableStyle}
-      {...props}>
-      {loading ? (
-        <ActivityIndicator color={labelColor ?? (variant === 'primary' ? theme.onPrimary : theme.primary)} />
-      ) : (
-        <AppText variant="button" tone={labelColor ?? buttonTextColor(theme)[variant]}>
-          {label}
-        </AppText>
-      )}
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        disabled={isDisabled}
+        onPressIn={(event) => {
+          animateScale(0.975);
+          onPressIn?.(event);
+        }}
+        onPressOut={(event) => {
+          animateScale(1);
+          onPressOut?.(event);
+        }}
+        style={pressableStyle}
+        {...props}>
+        {loading ? (
+          <ActivityIndicator color={labelColor ?? (variant === 'primary' ? theme.onPrimary : theme.primary)} />
+        ) : (
+          <AppText variant="button" tone={labelColor ?? buttonTextColor(theme)[variant]}>
+            {label}
+          </AppText>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -94,6 +117,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   small: { minHeight: 48, paddingHorizontal: Spacing.md },
-  pressed: { opacity: 0.78, transform: [{ scale: 0.99 }] },
+  pressed: { opacity: 0.88 },
   disabled: { opacity: 0.5 },
 });
