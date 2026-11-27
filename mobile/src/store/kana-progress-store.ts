@@ -23,6 +23,7 @@ export type KanaUnitProgress = {
   lastScore: number;
   correctAnswers: number;
   incorrectAnswers: number;
+  completedAt?: string;
 };
 
 type KanaProgress = Record<KanaScript, KanaTrackProgress>;
@@ -141,6 +142,7 @@ export const useKanaProgressStore = create<KanaProgressState>((set, get) => ({
         lastScore: score,
         correctAnswers: oldUnit.correctAnswers + correct,
         incorrectAnswers: oldUnit.incorrectAnswers + safeTotal - correct,
+        completedAt: oldUnit.completedAt ?? (score >= PASS_SCORE ? new Date().toISOString() : undefined),
       },
     };
     const allHiraganaUnitsComplete = script === 'hiragana'
