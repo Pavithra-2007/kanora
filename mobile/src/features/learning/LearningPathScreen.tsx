@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { Spacing } from '@/constants/theme';
+import { hiraganaMicroLessons, type MicroLessonUnit } from '@/features/kana/micro-lessons';
 import { fetchLessons } from '@/services/lesson-api';
+import { useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
 
 const jlptLevels = [
@@ -28,8 +32,13 @@ export default function LearningPathScreen() {
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <AppHeader title="Your learning path" subtitle="A clear route from your first kana to JLPT N1." />
+      <AnimatedEntrance>
+        <AppHeader title="Your learning path" subtitle="A clear route from your first kana to JLPT N1." />
+      </AnimatedEntrance>
 
+      <KanaLearningMap />
+
+      <AnimatedEntrance delay={70}>
       <View style={styles.levelSection}>
         <AppText variant="heading3">Five levels, one steady journey</AppText>
         <View style={styles.levelList}>
@@ -46,13 +55,16 @@ export default function LearningPathScreen() {
           ))}
         </View>
       </View>
+      </AnimatedEntrance>
 
+      <AnimatedEntrance delay={130}>
       <View style={styles.sectionTitle}>
         <AppText variant="heading3">N5 starter lessons</AppText>
         <AppText variant="bodySmall" tone={theme.secondaryText}>
           Original KANORA material for beginner foundations, with references shown inside each lesson.
         </AppText>
       </View>
+      </AnimatedEntrance>
 
       {lessons.isLoading ? (
         <AppCard variant="flat"><AppText tone={theme.secondaryText}>Loading lessons…</AppText></AppCard>
@@ -71,7 +83,8 @@ export default function LearningPathScreen() {
         </AppCard>
       ) : null}
       {lessons.data?.map((lesson, index) => (
-        <AppCard key={lesson.slug} style={styles.lessonCard}>
+        <AnimatedEntrance key={lesson.slug} delay={170 + index * 70}>
+        <AppCard style={styles.lessonCard}>
           <View style={[styles.glyph, { backgroundColor: index === 0 ? theme.primarySoft : theme.surfaceSecondary }]}>
             <AppText variant="heading3" tone={theme.primaryDark}>{categoryGlyph[lesson.category] ?? '語'}</AppText>
           </View>
@@ -86,6 +99,7 @@ export default function LearningPathScreen() {
             </Link>
           </View>
         </AppCard>
+        </AnimatedEntrance>
       ))}
     </ScreenContainer>
   );
@@ -99,9 +113,128 @@ const styles = StyleSheet.create({
   levelMarker: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   levelLabel: { textAlign: 'center', fontSize: 10, lineHeight: 14 },
   sectionTitle: { gap: Spacing.xs, marginTop: Spacing.sm },
+  mapSection: { gap: Spacing.md, marginTop: Spacing.sm },
+  mapNode: { minHeight: 90, borderWidth: 1, borderRadius: 20, padding: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  mapNodePressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
+  mapNodeLocked: { opacity: 0.76 },
+  mapProgressArea: { gap: Spacing.xs, marginBottom: Spacing.sm },
+  mapProgressTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  mapProgressFill: { height: '100%', borderRadius: 4 },
+  mapNodeIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  mapNodeCopy: { flex: 1, gap: Spacing.xxs },
+  connectorWrap: { height: 24, paddingLeft: 23 },
+  connector: { width: 2, height: '100%' },
+  mapComplete: { gap: Spacing.xs, borderColor: 'transparent' },
   lessonCard: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md },
   glyph: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   lessonCopy: { flex: 1, gap: Spacing.sm },
   eyebrow: { fontWeight: '700', letterSpacing: 0.8 },
   stateCard: { gap: Spacing.sm },
 });
+
+type KanaMapNode = {
+  unit: MicroLessonUnit;
+  description: string;
+  unlocked: boolean;
+  complete: boolean;
+};
+
+function KanaLearningMap() {
+  const theme = useAppTheme();
+  const progress = useKanaProgressStore((state) => state.progress);
+  const hasLoaded = useKanaProgressStore((state) => state.hasLoaded);
+  const load = useKanaProgressStore((state) => state.load);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const hiragana = progress.hiragana;
+  const completedCount = hiraganaMicroLessons.filter((unit) => hiragana.unitProgress[unit.id]?.completed).length;
+  const nodes: KanaMapNode[] = hiraganaMicroLessons.map((unit, index) => {
+    const complete = hiragana.unitProgress[unit.id]?.completed ?? false;
+    const unlocked = index === 0 || complete || hiragana.unitProgress[hiraganaMicroLessons[index - 1].id]?.completed === true;
+    return {
+      unit,
+      description: `${unit.characters.length} characters · Unit ${unit.order} of ${hiraganaMicroLessons.length}`,
+      unlocked,
+      complete,
+    };
+  });
+
+  return (
+    <View style={styles.mapSection}>
+      <View style={styles.sectionTitle}>
+        <AppText variant="heading3">Your kana trail</AppText>
+        <AppText variant="bodySmall" tone={theme.secondaryText}>
+          Learn a few characters at a time. Pass each short quiz to open the next step.
+        </AppText>
+      </View>
+      {!hasLoaded ? (
+        <AppCard variant="flat"><AppText tone={theme.secondaryText}>Restoring your learning path…</AppText></AppCard>
+      ) : (
+        <View>
+          <View style={styles.mapProgressArea}>
+            <View style={[styles.mapProgressTrack, { backgroundColor: theme.surfaceSecondary }]}>
+              <View style={[styles.mapProgressFill, { backgroundColor: theme.primary, width: `${completedCount / hiraganaMicroLessons.length * 100}%` }]} />
+            </View>
+            <AppText variant="caption" tone={theme.secondaryText}>
+              {completedCount} OF {hiraganaMicroLessons.length} UNITS COMPLETE
+            </AppText>
+          </View>
+          {nodes.map((node, index) => (
+            <AnimatedEntrance key={node.unit.id} delay={index * 35}>
+              <View>
+                <KanaMapNodeCard node={node} />
+                {index < nodes.length - 1 ? (
+                  <View style={styles.connectorWrap}>
+                    <View style={[styles.connector, { backgroundColor: nodes[index + 1].unlocked ? theme.primary : theme.border }]} />
+                  </View>
+                ) : null}
+              </View>
+            </AnimatedEntrance>
+          ))}
+        </View>
+      )}
+      {hasLoaded && completedCount === hiraganaMicroLessons.length ? (
+        <AppCard style={[styles.mapComplete, { backgroundColor: theme.successSoft }]}>
+          <AppText variant="heading3" tone={theme.success}>🌸 Hiragana basics complete</AppText>
+          <AppText variant="bodySmall" tone={theme.secondaryText}>You can revisit every unit any time. Your full Hiragana chart is ready to review, too.</AppText>
+          <Link href={{ pathname: '/kana/[script]/index', params: { script: 'hiragana' } }} asChild>
+            <AppButton label="Review the full Hiragana chart" variant="outline" />
+          </Link>
+        </AppCard>
+      ) : null}
+    </View>
+  );
+}
+
+function KanaMapNodeCard({ node }: { node: KanaMapNode }) {
+  const theme = useAppTheme();
+  const card = (
+    <Pressable
+      disabled={!node.unlocked}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !node.unlocked, selected: node.complete }}
+      style={({ pressed }) => [styles.mapNode, { borderColor: node.complete ? theme.success : theme.border, backgroundColor: node.unlocked ? theme.surface : theme.surfaceSecondary }, pressed && styles.mapNodePressed, !node.unlocked && styles.mapNodeLocked]}>
+      <View style={[styles.mapNodeIcon, { backgroundColor: node.complete ? theme.successSoft : theme.primarySoft }]}>
+        <AppText variant="subheading" tone={node.complete ? theme.success : theme.primaryDark}>
+          {node.complete ? '✓' : node.unit.characters[0]?.character ?? 'あ'}
+        </AppText>
+      </View>
+      <View style={styles.mapNodeCopy}>
+        <AppText variant="subheading">Unit {node.unit.order} · {node.unit.title}</AppText>
+        <AppText variant="caption" tone={theme.secondaryText}>{node.description}</AppText>
+        <AppText variant="caption" tone={node.complete ? theme.success : node.unlocked ? theme.primaryDark : theme.secondaryText}>
+          {node.complete ? 'COMPLETED · REVIEW ANYTIME' : node.unlocked ? 'READY TO LEARN' : 'LOCKED · PASS THE UNIT ABOVE'}
+        </AppText>
+      </View>
+      <AppText variant="heading3" tone={node.unlocked ? theme.primaryDark : theme.secondaryText}>
+        {node.unlocked ? '›' : '· · ·'}
+      </AppText>
+    </Pressable>
+  );
+
+  if (!node.unlocked) return card;
+  return <Link href={{ pathname: '/kana/[script]/lesson', params: { script: node.unit.script, unitId: node.unit.id } }} asChild>{card}</Link>;
+}
