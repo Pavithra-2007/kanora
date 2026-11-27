@@ -1,11 +1,12 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { Spacing } from '@/constants/theme';
 import { isKanaScript, kanaCharts, type KanaCell, type KanaRow } from '@/features/kana/kana-data';
+import { SpeakJapaneseButton } from '@/features/kana/components/SpeakJapaneseButton';
 import { useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
 
@@ -13,6 +14,7 @@ const vowelLabels = ['a', 'i', 'u', 'e', 'o'];
 
 export default function KanaChartScreen() {
   const theme = useAppTheme();
+  const [selectedCell, setSelectedCell] = useState<KanaCell | null>(null);
   const { script: rawScript } = useLocalSearchParams<{ script: string }>();
   const validScript = isKanaScript(rawScript);
   const progress = useKanaProgressStore((state) => state.progress);
@@ -27,6 +29,8 @@ export default function KanaChartScreen() {
     return <ScreenContainer><AppHeader title="Kana chart not found" subtitle="Choose Hiragana or Katakana from your learning map." /></ScreenContainer>;
   }
   const chart = kanaCharts[rawScript];
+  const chartRows = [...chart.basic, ...chart.voiced, ...chart.combos];
+  const selectedRow = selectedCell ? chartRows.find((row) => row.cells.some((cell) => cell?.character === selectedCell.character)) : undefined;
   const unlocked = rawScript === 'hiragana' || progress.hiragana.quizPassed;
 
   if (!hasLoaded) {
@@ -53,8 +57,8 @@ export default function KanaChartScreen() {
       <AnimatedEntrance delay={90}>
         <AppCard style={styles.introCard}>
           <AppText variant="heading3">How to read the chart</AppText>
-          <AppText variant="bodySmall" tone={theme.secondaryText}>
-            Read each row from left to right. Each character represents a sound beat. Say the sound aloud, then use the word examples below to connect it to a real word.
+            <AppText variant="bodySmall" tone={theme.secondaryText}>
+              Tap a character to select it, hear its pronunciation, and connect it to a word example. Each character represents a sound beat.
           </AppText>
         </AppCard>
       </AnimatedEntrance>
@@ -63,7 +67,7 @@ export default function KanaChartScreen() {
         <View style={styles.chartSection}>
           <AppText variant="heading2">Basic 46</AppText>
           <KanaColumnHeadings />
-          {chart.basic.map((item) => <KanaChartRow key={item.label} row={item} />)}
+          {chart.basic.map((item) => <KanaChartRow key={item.label} row={item} selected={selectedCell?.character} onSelect={setSelectedCell} />)}
           <AppCard variant="flat" style={styles.chartNote}>
             <AppText variant="bodySmall" tone={theme.secondaryText}>
               {rawScript === 'hiragana'
@@ -73,6 +77,15 @@ export default function KanaChartScreen() {
           </AppCard>
         </View>
       </AnimatedEntrance>
+
+      {selectedCell && selectedRow ? <AppCard variant="flat" style={styles.selectedCard}>
+        <View style={styles.selectedHead}>
+          <View style={[styles.exampleGlyph, { backgroundColor: theme.primarySoft }]}><AppText variant="subheading" tone={theme.primaryDark}>{selectedCell.character}</AppText></View>
+          <View style={styles.selectedCopy}><AppText variant="caption" tone={theme.primaryDark}>SELECTED · {selectedCell.romaji.toUpperCase()}</AppText><AppText variant="subheading">{selectedRow.example.word}</AppText><AppText variant="caption" tone={theme.secondaryText}>{selectedRow.example.romaji} · {selectedRow.example.meaning}</AppText></View>
+          <SpeakJapaneseButton text={selectedCell.character} label={`${selectedCell.character} (${selectedCell.romaji})`} />
+        </View>
+        <View style={styles.selectedWord}><AppText variant="caption" tone={theme.secondaryText}>WORD PRONUNCIATION</AppText><SpeakJapaneseButton text={selectedRow.example.word} label={selectedRow.example.word} /></View>
+      </AppCard> : null}
 
       <AnimatedEntrance delay={170}>
         <View style={styles.exampleSection}>
@@ -89,7 +102,7 @@ export default function KanaChartScreen() {
           <AppText variant="heading2">Voiced sounds</AppText>
           <AppText variant="bodySmall" tone={theme.secondaryText}>The small marks ゛and ゜change the consonant sound.</AppText>
           <KanaColumnHeadings />
-          {chart.voiced.map((item) => <KanaChartRow key={item.label} row={item} />)}
+          {chart.voiced.map((item) => <KanaChartRow key={item.label} row={item} selected={selectedCell?.character} onSelect={setSelectedCell} />)}
           <AppText variant="caption" tone={theme.secondaryText}>
             {rawScript === 'hiragana'
               ? 'ぢ and づ are uncommon; in everyday words they often sound like じ (ji) and ず (zu).'
@@ -115,7 +128,7 @@ export default function KanaChartScreen() {
             <View key={item.label} style={styles.comboRow}>
               <AppText variant="caption" tone={theme.secondaryText} style={styles.rowLabel}>{item.label}</AppText>
               <View style={styles.cells}>
-                {item.cells.map((cell) => <KanaCellView key={cell.character} cell={cell} />)}
+                {item.cells.map((cell) => <KanaCellView key={cell.character} cell={cell} selected={selectedCell?.character === cell.character} onSelect={setSelectedCell} />)}
               </View>
             </View>
           ))}
@@ -163,27 +176,27 @@ function KanaColumnHeadings() {
   );
 }
 
-function KanaChartRow({ row }: { row: KanaRow }) {
+function KanaChartRow({ row, selected, onSelect }: { row: KanaRow; selected?: string; onSelect: (cell: KanaCell) => void }) {
   const theme = useAppTheme();
   return (
     <View style={styles.chartRow}>
       <AppText variant="caption" tone={theme.secondaryText} style={styles.rowLabel}>{row.label}</AppText>
       <View style={styles.cells}>
         {row.cells.map((cell, index) => cell
-          ? <KanaCellView key={cell.character} cell={cell} />
+          ? <KanaCellView key={cell.character} cell={cell} selected={selected === cell.character} onSelect={onSelect} />
           : <View key={`blank-${row.label}-${index}`} style={styles.emptyCell} />)}
       </View>
     </View>
   );
 }
 
-function KanaCellView({ cell }: { cell: KanaCell }) {
+function KanaCellView({ cell, selected, onSelect }: { cell: KanaCell; selected: boolean; onSelect: (cell: KanaCell) => void }) {
   const theme = useAppTheme();
   return (
-    <View style={[styles.kanaCell, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${cell.character}, ${cell.romaji}. Select to view examples and listen.`} accessibilityState={{ selected }} onPress={() => onSelect(cell)} style={[styles.kanaCell, { backgroundColor: selected ? theme.primarySoft : theme.surface, borderColor: selected ? theme.primary : theme.border }]}>
       <AppText variant="subheading" style={styles.kanaCharacter}>{cell.character}</AppText>
       <AppText variant="caption" tone={theme.secondaryText} style={styles.romaji}>{cell.romaji}</AppText>
-    </View>
+    </Pressable>
   );
 }
 
@@ -208,6 +221,10 @@ const styles = StyleSheet.create({
   introCard: { gap: Spacing.sm },
   chartSection: { gap: Spacing.sm },
   chartNote: { padding: Spacing.md },
+  selectedCard: { gap: Spacing.sm },
+  selectedHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  selectedCopy: { flex: 1, gap: Spacing.xxs },
+  selectedWord: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   columnHeadingRow: { flexDirection: 'row', gap: Spacing.xs, paddingHorizontal: Spacing.xs },
   rowLabelSpace: { width: 58 },
   columnHeading: { flex: 1, textAlign: 'center', textTransform: 'uppercase' },
