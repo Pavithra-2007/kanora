@@ -36,6 +36,21 @@ export default function LearningPathScreen() {
         <AppHeader title="Your learning path" subtitle="A clear route from your first kana to JLPT N1." />
       </AnimatedEntrance>
 
+      <AnimatedEntrance delay={35}>
+        <View style={styles.kanaCharts}>
+          <AppText variant="heading3">Writing systems</AppText>
+          <AppText variant="bodySmall" tone={theme.secondaryText}>Open either complete kana chart, listen to each sound, and practise the characters.</AppText>
+          <View style={styles.kanaChartLinks}>
+            <Link href={{ pathname: '/kana/[script]', params: { script: 'hiragana' } }} asChild>
+              <AppButton label="あ  Hiragana chart" variant="outline" style={styles.kanaChartButton} />
+            </Link>
+            <Link href={{ pathname: '/kana/[script]', params: { script: 'katakana' } }} asChild>
+              <AppButton label="ア  Katakana chart" variant="outline" style={styles.kanaChartButton} />
+            </Link>
+          </View>
+        </View>
+      </AnimatedEntrance>
+
       <KanaLearningMap />
 
       <AnimatedEntrance delay={70}>
@@ -107,6 +122,9 @@ export default function LearningPathScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingVertical: Spacing.xl, gap: Spacing.lg },
+  kanaCharts: { gap: Spacing.sm, marginTop: Spacing.sm },
+  kanaChartLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  kanaChartButton: { flexGrow: 1, minWidth: 150 },
   levelSection: { gap: Spacing.md, marginTop: Spacing.sm },
   levelList: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.xs },
   levelItem: { flex: 1, alignItems: 'center', gap: Spacing.xs },

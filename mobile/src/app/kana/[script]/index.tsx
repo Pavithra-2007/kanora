@@ -142,6 +142,9 @@ export default function KanaChartScreen() {
               router.push({ pathname: '/kana/[script]/quiz', params: { script: rawScript } });
             }}
           />
+          <Link href="/(tabs)/characters" asChild>
+            <AppButton label="Open character writing practice" variant="outline" />
+          </Link>
         </AppCard>
       </AnimatedEntrance>
     </ScreenContainer>
