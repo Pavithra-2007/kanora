@@ -30,7 +30,7 @@ export default function WelcomeScreen() {
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={130}>
-        <NinjaPair />
+        <NinjaLandscape />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={190}>
@@ -62,32 +62,40 @@ export default function WelcomeScreen() {
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={240}>
-        <Link href="/explore" asChild>
-          <AppButton label="EXPLORE KANORA" labelColor={AuthBrand.forestGreen} variant="ghost" size="small" />
-        </Link>
+        <AppCard variant="flat" style={styles.exploreCard}>
+          <AppText variant="heading3" tone={AuthBrand.forestGreen}>Explore KANORA</AppText>
+          <AppText variant="bodySmall" tone={AuthBrand.muted}>
+            Discover Japanese culture, writing systems, and the learning path before you begin.
+          </AppText>
+          <Link href="/explore" asChild>
+            <AppButton label="EXPLORE JAPAN & JAPANESE" labelColor={AuthBrand.forestGreen} variant="outline" size="small" />
+          </Link>
+        </AppCard>
       </AnimatedEntrance>
     </ScreenContainer>
   );
 }
 
-function NinjaPair() {
+function NinjaLandscape() {
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="Girl and boy ninja beneath cherry blossoms in a Japanese mountain landscape"
+      accessibilityLabel="A lone ninja beneath cherry blossoms in a Japanese mountain landscape"
       style={styles.scene}>
-      <NinjaPortrait
-        source={require('../../assets/branding/welcome-girl-ninja.jpg')}
-        label="GIRL NINJA"
-        accessibilityLabel="Girl ninja in a cherry blossom mountain valley"
+      <Image
+        source={require('../../assets/branding/welcome-boy-ninja.jpg')}
+        contentFit="cover"
+        transition={260}
+        accessibilityLabel="Japanese mountain landscape and cherry blossom tree"
+        style={styles.sceneImage}
       />
-      <View style={styles.sceneDivider} />
-      <NinjaPortrait
-        source={require('../../assets/branding/welcome-boy-ninja-portrait.jpg')}
-        label="BOY NINJA"
-        accessibilityLabel="Boy ninja in a cherry blossom mountain valley"
-      />
+      <View pointerEvents="none" style={styles.sceneShade} />
+      <View pointerEvents="none" style={styles.sceneCaption}>
+        <AppText variant="caption" tone="#FFFFFF" style={styles.sceneCaptionText}>
+          A QUIET PATH INTO JAPANESE
+        </AppText>
+      </View>
       <FallingSakura />
     </View>
   );
@@ -160,31 +168,6 @@ function FallingSakura() {
   );
 }
 
-function NinjaPortrait({
-  source,
-  label,
-  accessibilityLabel,
-}: {
-  source: number;
-  label: string;
-  accessibilityLabel: string;
-}) {
-  return (
-    <View style={styles.portrait}>
-      <Image
-        source={source}
-        contentFit="cover"
-        transition={220}
-        accessibilityLabel={accessibilityLabel}
-        style={styles.portraitImage}
-      />
-      <View style={styles.portraitLabel}>
-        <AppText variant="caption" tone="#FFFFFF" style={styles.portraitLabelText}>{label}</AppText>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { backgroundColor: AuthBrand.softCream },
   content: {
@@ -201,28 +184,24 @@ const styles = StyleSheet.create({
   tagline: { textAlign: 'center', fontWeight: '500' },
   scene: {
     width: '100%',
-    height: 158,
-    flexDirection: 'row',
+    height: 178,
     overflow: 'hidden',
     borderRadius: BorderRadius.lg,
     backgroundColor: AuthBrand.forestGreen,
     borderWidth: 1,
     borderColor: AuthBrand.sageGreen,
   },
-  portrait: { flex: 1, overflow: 'hidden' },
-  portraitImage: { width: '100%', height: '100%' },
-  sceneDivider: { width: 2, backgroundColor: AuthBrand.softCream },
-  portraitLabel: {
+  sceneImage: { width: '100%', height: '100%' },
+  sceneShade: {
     position: 'absolute',
-    left: Spacing.xs,
-    right: Spacing.xs,
-    bottom: Spacing.xs,
-    alignItems: 'center',
-    paddingVertical: Spacing.xxs,
-    borderRadius: BorderRadius.pill,
-    backgroundColor: 'rgba(20, 29, 25, 0.72)',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 52,
+    backgroundColor: 'rgba(20, 29, 25, 0.48)',
   },
-  portraitLabelText: { letterSpacing: 0.9, fontWeight: '700' },
+  sceneCaption: { position: 'absolute', left: Spacing.md, right: Spacing.md, bottom: Spacing.sm, alignItems: 'center' },
+  sceneCaptionText: { letterSpacing: 1, fontWeight: '700' },
   petalsLayer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' },
   petal: { position: 'absolute', top: 0, fontSize: 15, color: AuthBrand.blossomPink },
   welcomeCard: {
@@ -233,6 +212,7 @@ const styles = StyleSheet.create({
     borderColor: AuthBrand.border,
   },
   actions: { gap: Spacing.sm, paddingTop: Spacing.xxs },
+  exploreCard: { gap: Spacing.xs, padding: Spacing.md, borderRadius: BorderRadius.lg, backgroundColor: '#FFF0E5', borderColor: AuthBrand.peachCoral },
   createButton: {
     minHeight: 52,
     backgroundColor: AuthBrand.blossomPink,

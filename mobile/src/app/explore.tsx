@@ -197,9 +197,18 @@ export default function ExploreScreen() {
           <AppText variant="caption" tone={AuthBrand.muted} style={styles.endNoteText}>
             Your Japanese journey can start with one new word.
           </AppText>
-          <Link href="/welcome" asChild>
-            <AppButton label="Back to KANORA" labelColor={AuthBrand.forestGreen} variant="ghost" size="small" />
-          </Link>
+          <View style={styles.footerActions}>
+            <View style={styles.footerAction}>
+              <Link href="/register" asChild>
+                <AppButton label="Create account" labelColor={AuthBrand.forestGreen} variant="primary" size="small" style={styles.footerButton} />
+              </Link>
+            </View>
+            <View style={styles.footerAction}>
+              <Link href="/welcome" asChild>
+                <AppButton label="Back to KANORA" labelColor={AuthBrand.forestGreen} variant="ghost" size="small" style={styles.footerButton} />
+              </Link>
+            </View>
+          </View>
         </View>
       </AnimatedEntrance>
     </ScreenContainer>
@@ -212,7 +221,7 @@ function ExploreArtwork() {
       <Image
         source={require('../../assets/branding/welcome-girl-ninja.jpg')}
         contentFit="cover"
-        accessibilityLabel="Girl ninja and cherry blossoms in a mountain valley"
+        accessibilityLabel="A lone ninja and cherry blossoms in a mountain valley"
         style={styles.artworkImage}
       />
       <Image
@@ -412,6 +421,9 @@ const styles = StyleSheet.create({
   references: { gap: Spacing.xxs, paddingTop: Spacing.md },
   referenceLabel: { letterSpacing: 1, fontWeight: '700', paddingHorizontal: Spacing.md, paddingBottom: Spacing.xs },
   sourceLink: { alignSelf: 'stretch', justifyContent: 'flex-start' },
-  endNote: { alignItems: 'center', gap: Spacing.xs, paddingTop: Spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: AuthBrand.border },
+  endNote: { alignItems: 'center', gap: Spacing.sm, paddingTop: Spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: AuthBrand.border },
   endNoteText: { textAlign: 'center' },
+  footerActions: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.xs },
+  footerAction: { flexGrow: 1, flexBasis: 125, maxWidth: 240 },
+  footerButton: { width: '100%' },
 });
