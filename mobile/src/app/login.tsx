@@ -12,6 +12,7 @@ import {
   ScreenContainer,
 } from '@/components/common';
 import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
+import { PasswordVisibilityInput } from '@/components/common/PasswordVisibilityInput';
 import { AuthBrand } from '@/constants/auth-brand';
 import { Spacing } from '@/constants/theme';
 import { getAuthErrorMessage, loginAccount } from '@/services/auth-api';
@@ -21,7 +22,6 @@ export default function LoginScreen() {
   const setAuthenticatedUser = useAuthStore((state) => state.setAuthenticatedUser);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
@@ -84,32 +84,20 @@ export default function LoginScreen() {
             containerStyle={styles.inputContainer}
           />
 
-          <View style={styles.passwordField}>
-            <AppInput
-              label="Password"
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Enter your password"
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="current-password"
-              textContentType="password"
-              returnKeyType="done"
-              onSubmitEditing={submit}
-              error={passwordError}
-              containerStyle={styles.inputContainer}
-            />
-            <Pressable
-              onPress={() => setShowPassword((visible) => !visible)}
-              accessibilityRole="button"
-              accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-              style={styles.visibilityToggle}>
-              <AppText variant="caption" tone={AuthBrand.forestGreen} style={styles.visibilityText}>
-                {showPassword ? 'Hide password' : 'Show password'}
-              </AppText>
-            </Pressable>
-          </View>
+          <PasswordVisibilityInput
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Enter your password"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="done"
+            onSubmitEditing={submit}
+            error={passwordError}
+            containerStyle={styles.inputContainer}
+          />
 
           {mutation.isError ? (
             <View style={styles.errorBox}>
@@ -175,14 +163,6 @@ const styles = StyleSheet.create({
     borderColor: AuthBrand.border,
   },
   inputContainer: { width: '100%' },
-  passwordField: { gap: Spacing.xxs },
-  visibilityToggle: {
-    minHeight: 40,
-    alignSelf: 'flex-end',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.xs,
-  },
-  visibilityText: { fontWeight: '700' },
   errorBox: {
     borderLeftWidth: 3,
     borderLeftColor: AuthBrand.error,

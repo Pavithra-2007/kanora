@@ -12,6 +12,7 @@ import {
   ScreenContainer,
 } from '@/components/common';
 import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
+import { PasswordVisibilityInput } from '@/components/common/PasswordVisibilityInput';
 import { AuthBrand } from '@/constants/auth-brand';
 import { Spacing } from '@/constants/theme';
 import { getAuthErrorMessage, registerAccount } from '@/services/auth-api';
@@ -23,7 +24,6 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
@@ -110,12 +110,11 @@ export default function RegisterScreen() {
           />
 
           <View style={styles.passwordField}>
-            <AppInput
+            <PasswordVisibilityInput
               label="Password"
               value={password}
               onChangeText={setPassword}
               placeholder="Create a password"
-              secureTextEntry={!showPassword}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="new-password"
@@ -129,12 +128,11 @@ export default function RegisterScreen() {
             </AppText>
           </View>
 
-          <AppInput
+          <PasswordVisibilityInput
             label="Confirm password"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             placeholder="Enter your password again"
-            secureTextEntry={!showPassword}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="new-password"
@@ -144,16 +142,6 @@ export default function RegisterScreen() {
             error={confirmError}
             containerStyle={styles.inputContainer}
           />
-
-          <Pressable
-            onPress={() => setShowPassword((visible) => !visible)}
-            accessibilityRole="button"
-            accessibilityLabel={showPassword ? 'Hide passwords' : 'Show passwords'}
-            style={styles.visibilityToggle}>
-            <AppText variant="caption" tone={AuthBrand.forestGreen} style={styles.visibilityText}>
-              {showPassword ? 'Hide passwords' : 'Show passwords'}
-            </AppText>
-          </Pressable>
 
           {mutation.isError ? (
             <View style={styles.errorBox}>
@@ -221,13 +209,6 @@ const styles = StyleSheet.create({
   inputContainer: { width: '100%' },
   passwordField: { gap: Spacing.xxs },
   helperText: { paddingHorizontal: Spacing.xxs },
-  visibilityToggle: {
-    minHeight: 44,
-    alignSelf: 'flex-end',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.xs,
-  },
-  visibilityText: { fontWeight: '700' },
   errorBox: {
     borderLeftWidth: 3,
     borderLeftColor: AuthBrand.error,
