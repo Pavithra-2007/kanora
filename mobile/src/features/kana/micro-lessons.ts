@@ -123,24 +123,36 @@ const unitDefinitions: { id: string; title: string; rows: CharacterRow[] }[] = [
   },
 ];
 
-export const hiraganaMicroLessons: MicroLessonUnit[] = unitDefinitions.map((unit, index) => ({
-  id: unit.id,
-  script: 'hiragana',
-  order: index + 1,
-  title: unit.title,
-  characters: unit.rows.map(([character, romaji, pronunciationHint, text, exampleRomaji, meaning]) => ({
-    character,
-    romaji,
-    pronunciationHint,
-    example: { text, romaji: exampleRomaji, meaning },
-  })),
-}));
+function convertKana(value: string, script: KanaScript) {
+  return script === 'katakana'
+    ? value.replace(/[\u3041-\u3096]/g, (character) => String.fromCodePoint(character.codePointAt(0)! + 0x60))
+    : value;
+}
 
-const allHiraganaCharacters = hiraganaMicroLessons.flatMap((unit) => unit.characters);
+function createScriptLessons(script: KanaScript): MicroLessonUnit[] {
+  return unitDefinitions.map((unit, index) => ({
+    id: unit.id,
+    script,
+    order: index + 1,
+    title: unit.title,
+    characters: unit.rows.map(([character, romaji, pronunciationHint, text, exampleRomaji, meaning]) => ({
+      character: convertKana(character, script),
+      romaji,
+      pronunciationHint,
+      example: { text: convertKana(text, script), romaji: exampleRomaji, meaning },
+    })),
+  }));
+}
+
+export const hiraganaMicroLessons = createScriptLessons('hiragana');
+export const katakanaMicroLessons = createScriptLessons('katakana');
+
+function lessonsFor(script: KanaScript) {
+  return script === 'hiragana' ? hiraganaMicroLessons : katakanaMicroLessons;
+}
 
 export function getMicroLesson(script: KanaScript, unitId: string): MicroLessonUnit | undefined {
-  if (script !== 'hiragana') return undefined;
-  return hiraganaMicroLessons.find((unit) => unit.id === unitId);
+  return lessonsFor(script).find((unit) => unit.id === unitId);
 }
 
 function fourChoices(answer: string, distractors: string[], seed: number, backup: string[]): string[] {
@@ -157,6 +169,7 @@ function fourChoices(answer: string, distractors: string[], seed: number, backup
 
 export function createMicroLessonQuiz(unit: MicroLessonUnit, attempt = 0): MicroQuizQuestion[] {
   const characters = unit.characters;
+  const allScriptCharacters = lessonsFor(unit.script).flatMap((lesson) => lesson.characters);
   const characterAt = (step: number) => characters[(attempt + step) % characters.length];
   const questions: MicroQuizQuestion[] = [];
 
@@ -164,7 +177,7 @@ export function createMicroLessonQuiz(unit: MicroLessonUnit, attempt = 0): Micro
     const target = characterAt(index);
     const distractors = characters.filter((item) => item !== target);
     const seed = attempt + index;
-    const otherKana = allHiraganaCharacters.filter((item) => item !== target);
+    const otherKana = allScriptCharacters.filter((item) => item !== target);
 
     if (index === 0) {
       questions.push({
@@ -202,7 +215,7 @@ export function createMicroLessonQuiz(unit: MicroLessonUnit, attempt = 0): Micro
         type: 'word-meaning',
         prompt: `What does “${target.example.text}” mean?`,
         promptText: target.example.text,
-        choices: fourChoices(target.example.meaning, distractors.map((item) => item.example.meaning), seed, allHiraganaCharacters.map((item) => item.example.meaning)),
+        choices: fourChoices(target.example.meaning, distractors.map((item) => item.example.meaning), seed, allScriptCharacters.map((item) => item.example.meaning)),
         answer: target.example.meaning,
         explanation: `“${target.example.text}” (${target.example.romaji}) means “${target.example.meaning}”.`,
       });

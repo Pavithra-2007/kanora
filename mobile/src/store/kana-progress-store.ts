@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 
-import { hiraganaMicroLessons } from '@/features/kana/micro-lessons';
+import { hiraganaMicroLessons, katakanaMicroLessons } from '@/features/kana/micro-lessons';
 import type { KanaScript } from '@/features/kana/kana-data';
 
 const STORAGE_KEY = 'kanora.kana-progress';
@@ -45,7 +45,13 @@ const initialProgress: KanaProgress = {
     attempts: 0,
     unitProgress: Object.fromEntries(hiraganaMicroLessons.map((unit) => [unit.id, emptyUnitProgress()])),
   },
-  katakana: { chartCompleted: false, quizPassed: false, bestScore: 0, attempts: 0, unitProgress: {} },
+  katakana: {
+    chartCompleted: false,
+    quizPassed: false,
+    bestScore: 0,
+    attempts: 0,
+    unitProgress: Object.fromEntries(katakanaMicroLessons.map((unit) => [unit.id, emptyUnitProgress()])),
+  },
 };
 
 async function readProgress(): Promise<KanaProgress> {
@@ -145,8 +151,8 @@ export const useKanaProgressStore = create<KanaProgressState>((set, get) => ({
         completedAt: oldUnit.completedAt ?? (score >= PASS_SCORE ? new Date().toISOString() : undefined),
       },
     };
-    const allHiraganaUnitsComplete = script === 'hiragana'
-      && hiraganaMicroLessons.every((unit) => unitProgress[unit.id]?.completed);
+    const lessons = script === 'hiragana' ? hiraganaMicroLessons : katakanaMicroLessons;
+    const allScriptUnitsComplete = lessons.every((unit) => unitProgress[unit.id]?.completed);
     const next = {
       ...get().progress,
       [script]: {
@@ -154,8 +160,8 @@ export const useKanaProgressStore = create<KanaProgressState>((set, get) => ({
         unitProgress,
         attempts: previous.attempts + 1,
         bestScore: Math.max(previous.bestScore, score),
-        chartCompleted: previous.chartCompleted || allHiraganaUnitsComplete,
-        quizPassed: previous.quizPassed || allHiraganaUnitsComplete,
+        chartCompleted: previous.chartCompleted || allScriptUnitsComplete,
+        quizPassed: previous.quizPassed || allScriptUnitsComplete,
       },
     };
     set({ progress: next });

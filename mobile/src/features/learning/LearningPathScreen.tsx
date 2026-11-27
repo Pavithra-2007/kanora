@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { Spacing } from '@/constants/theme';
-import { hiraganaMicroLessons, type MicroLessonUnit } from '@/features/kana/micro-lessons';
+import { hiraganaMicroLessons, katakanaMicroLessons, type MicroLessonUnit } from '@/features/kana/micro-lessons';
+import type { KanaScript } from '@/features/kana/kana-data';
 import { fetchLessons } from '@/services/lesson-api';
 import { useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
@@ -51,7 +52,8 @@ export default function LearningPathScreen() {
         </View>
       </AnimatedEntrance>
 
-      <KanaLearningMap />
+      <KanaLearningMap script="hiragana" />
+      <KanaLearningMap script="katakana" />
 
       <AnimatedEntrance delay={70}>
       <View style={styles.levelSection}>
@@ -155,9 +157,10 @@ type KanaMapNode = {
   description: string;
   unlocked: boolean;
   complete: boolean;
+  lockedMessage: string;
 };
 
-function KanaLearningMap() {
+function KanaLearningMap({ script }: { script: KanaScript }) {
   const theme = useAppTheme();
   const progress = useKanaProgressStore((state) => state.progress);
   const hasLoaded = useKanaProgressStore((state) => state.hasLoaded);
@@ -167,25 +170,29 @@ function KanaLearningMap() {
     void load();
   }, [load]);
 
-  const hiragana = progress.hiragana;
-  const completedCount = hiraganaMicroLessons.filter((unit) => hiragana.unitProgress[unit.id]?.completed).length;
-  const nodes: KanaMapNode[] = hiraganaMicroLessons.map((unit, index) => {
-    const complete = hiragana.unitProgress[unit.id]?.completed ?? false;
-    const unlocked = index === 0 || complete || hiragana.unitProgress[hiraganaMicroLessons[index - 1].id]?.completed === true;
+  const lessons = script === 'hiragana' ? hiraganaMicroLessons : katakanaMicroLessons;
+  const track = progress[script];
+  const trackUnlocked = script === 'hiragana' || progress.hiragana.quizPassed;
+  const completedCount = lessons.filter((unit) => track.unitProgress[unit.id]?.completed).length;
+  const nodes: KanaMapNode[] = lessons.map((unit, index) => {
+    const complete = track.unitProgress[unit.id]?.completed ?? false;
+    const priorComplete = index === 0 || track.unitProgress[lessons[index - 1].id]?.completed === true;
+    const unlocked = trackUnlocked && (complete || priorComplete);
     return {
       unit,
-      description: `${unit.characters.length} characters · Unit ${unit.order} of ${hiraganaMicroLessons.length}`,
+      description: `${unit.characters.length} characters · Unit ${unit.order} of ${lessons.length}`,
       unlocked,
       complete,
+      lockedMessage: script === 'katakana' && !trackUnlocked && index === 0 ? 'LOCKED · COMPLETE HIRAGANA FIRST' : 'LOCKED · PASS THE UNIT ABOVE',
     };
   });
 
   return (
     <View style={styles.mapSection}>
       <View style={styles.sectionTitle}>
-        <AppText variant="heading3">Your kana trail</AppText>
+          <AppText variant="heading3">{script === 'hiragana' ? 'Hiragana learning trail' : 'Katakana learning trail'}</AppText>
         <AppText variant="bodySmall" tone={theme.secondaryText}>
-          Learn a few characters at a time. Pass each short quiz to open the next step.
+          {script === 'hiragana' ? 'Learn a few characters at a time. Pass each short quiz to open the next step.' : 'Build on Hiragana with Katakana sounds. Pass each short quiz to open the next step.'}
         </AppText>
       </View>
       {!hasLoaded ? (
@@ -194,10 +201,10 @@ function KanaLearningMap() {
         <View>
           <View style={styles.mapProgressArea}>
             <View style={[styles.mapProgressTrack, { backgroundColor: theme.surfaceSecondary }]}>
-              <View style={[styles.mapProgressFill, { backgroundColor: theme.primary, width: `${completedCount / hiraganaMicroLessons.length * 100}%` }]} />
+              <View style={[styles.mapProgressFill, { backgroundColor: theme.primary, width: `${completedCount / lessons.length * 100}%` }]} />
             </View>
             <AppText variant="caption" tone={theme.secondaryText}>
-              {completedCount} OF {hiraganaMicroLessons.length} UNITS COMPLETE
+              {completedCount} OF {lessons.length} UNITS COMPLETE
             </AppText>
           </View>
           {nodes.map((node, index) => (
@@ -214,12 +221,12 @@ function KanaLearningMap() {
           ))}
         </View>
       )}
-      {hasLoaded && completedCount === hiraganaMicroLessons.length ? (
+      {hasLoaded && completedCount === lessons.length ? (
         <AppCard style={[styles.mapComplete, { backgroundColor: theme.successSoft }]}>
-          <AppText variant="heading3" tone={theme.success}>🌸 Hiragana basics complete</AppText>
-          <AppText variant="bodySmall" tone={theme.secondaryText}>You can revisit every unit any time. Your full Hiragana chart is ready to review, too.</AppText>
-          <Link href={{ pathname: '/kana/[script]', params: { script: 'hiragana' } }} asChild>
-            <AppButton label="Review the full Hiragana chart" variant="outline" />
+          <AppText variant="heading3" tone={theme.success}>🌸 {script === 'hiragana' ? 'Hiragana' : 'Katakana'} basics complete</AppText>
+          <AppText variant="bodySmall" tone={theme.secondaryText}>You can revisit every unit any time. Your full chart is ready to review, too.</AppText>
+          <Link href={{ pathname: '/kana/[script]', params: { script } }} asChild>
+            <AppButton label={`Review the full ${script === 'hiragana' ? 'Hiragana' : 'Katakana'} chart`} variant="outline" />
           </Link>
         </AppCard>
       ) : null}
@@ -244,7 +251,7 @@ function KanaMapNodeCard({ node }: { node: KanaMapNode }) {
         <AppText variant="subheading">Unit {node.unit.order} · {node.unit.title}</AppText>
         <AppText variant="caption" tone={theme.secondaryText}>{node.description}</AppText>
         <AppText variant="caption" tone={node.complete ? theme.success : node.unlocked ? theme.primaryDark : theme.secondaryText}>
-          {node.complete ? 'COMPLETED · REVIEW ANYTIME' : node.unlocked ? 'READY TO LEARN' : 'LOCKED · PASS THE UNIT ABOVE'}
+          {node.complete ? 'COMPLETED · REVIEW ANYTIME' : node.unlocked ? 'READY TO LEARN' : node.lockedMessage}
         </AppText>
       </View>
       <AppText variant="heading3" tone={node.unlocked ? theme.primaryDark : theme.secondaryText}>

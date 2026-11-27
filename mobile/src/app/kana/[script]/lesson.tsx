@@ -9,6 +9,7 @@ import {
   createMicroLessonQuiz,
   getMicroLesson,
   hiraganaMicroLessons,
+  katakanaMicroLessons,
   type MicroQuizQuestion,
 } from '@/features/kana/micro-lessons';
 import { isKanaScript } from '@/features/kana/kana-data';
@@ -51,25 +52,27 @@ export default function KanaMicroLessonScreen() {
     );
   }
   const activeUnit = unit;
+  const scriptLessons = activeUnit.script === 'hiragana' ? hiraganaMicroLessons : katakanaMicroLessons;
 
   if (!hasLoaded) {
     return <ScreenContainer><AppText tone={theme.secondaryText}>Restoring your learning progress…</AppText></ScreenContainer>;
   }
 
   const unitProgress = progress[unit.script].unitProgress[unit.id];
-  const priorUnit = unit.order > 1 ? hiraganaMicroLessons[unit.order - 2] : undefined;
-  const unlocked = !priorUnit || unitProgress?.completed === true || progress.hiragana.unitProgress[priorUnit.id]?.completed === true;
+  const priorUnit = unit.order > 1 ? scriptLessons[unit.order - 2] : undefined;
+  const trackUnlocked = activeUnit.script === 'hiragana' || progress.hiragana.quizPassed;
+  const unlocked = trackUnlocked && (!priorUnit || unitProgress?.completed === true || progress[activeUnit.script].unitProgress[priorUnit.id]?.completed === true);
   if (!unlocked) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title="This unit is locked" subtitle="Pass the quiz for the previous unit to continue along your Hiragana path." />
+        <AppHeader title="This unit is locked" subtitle={activeUnit.script === 'katakana' && !progress.hiragana.quizPassed ? 'Complete the Hiragana path to open Katakana units.' : `Pass the previous ${activeUnit.script === 'hiragana' ? 'Hiragana' : 'Katakana'} quiz to continue.`} />
         <Link href="/(tabs)/lessons" asChild><AppButton label="Return to learning path" /></Link>
       </ScreenContainer>
     );
   }
 
   const currentQuestion = questions[questionIndex];
-  const totalUnits = hiraganaMicroLessons.length;
+  const totalUnits = scriptLessons.length;
 
   function beginQuiz() {
     setQuestionIndex(0);
@@ -106,7 +109,7 @@ export default function KanaMicroLessonScreen() {
   }
 
   function continueToNextUnit() {
-    const nextUnit = hiraganaMicroLessons[activeUnit.order];
+    const nextUnit = scriptLessons[activeUnit.order];
     if (!result || result.score < 80) return;
     if (!nextUnit) {
       router.replace('/(tabs)/lessons');
@@ -145,7 +148,7 @@ export default function KanaMicroLessonScreen() {
         ))}
         <View style={styles.actionGroup}>
           {passed ? (
-            <AppButton label={unit.order < totalUnits ? 'Continue to next unit' : 'Finish Hiragana path'} onPress={continueToNextUnit} />
+            <AppButton label={unit.order < totalUnits ? 'Continue to next unit' : `Finish ${unit.script === 'hiragana' ? 'Hiragana' : 'Katakana'} path`} onPress={continueToNextUnit} />
           ) : (
             <AppButton label="Retry this quiz" onPress={beginQuiz} />
           )}
@@ -218,7 +221,7 @@ export default function KanaMicroLessonScreen() {
     );
   }
 
-  const passedCount = hiraganaMicroLessons.filter((lesson) => progress.hiragana.unitProgress[lesson.id]?.completed).length;
+  const passedCount = scriptLessons.filter((lesson) => progress[activeUnit.script].unitProgress[lesson.id]?.completed).length;
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <Link href="/(tabs)/lessons" asChild><AppButton label="Learning path" variant="ghost" size="small" /></Link>

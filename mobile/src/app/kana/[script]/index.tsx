@@ -35,7 +35,7 @@ export default function KanaChartScreen() {
   if (!unlocked) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title={`${chart.title} is locked`} subtitle="Pass the Hiragana quiz to open this chart." />
+        <AppHeader title={`${chart.title} is locked`} subtitle="Complete the Hiragana learning path to open this chart." />
         <Link href="/(tabs)/lessons" asChild><AppButton label="Back to the kana map" variant="outline" /></Link>
       </ScreenContainer>
     );
