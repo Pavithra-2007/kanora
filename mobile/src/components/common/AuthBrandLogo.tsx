@@ -1,7 +1,9 @@
 import { Image, StyleSheet } from 'react-native';
 
+export type AuthBrandLogoProps = { maxWidth?: number };
+
 /** Cropped directly from the supplied KANORA brand reference sheet. */
-export function AuthBrandLogo() {
+export function AuthBrandLogo({ maxWidth = 360 }: AuthBrandLogoProps) {
   return (
     <Image
       accessible
@@ -9,7 +11,7 @@ export function AuthBrandLogo() {
       accessibilityLabel="KANORA — Learn Japanese. Live the Language."
       source={require('../../../assets/branding/kanora-logo-auth.png')}
       resizeMode="contain"
-      style={styles.logo}
+      style={[styles.logo, { maxWidth }]}
     />
   );
 }

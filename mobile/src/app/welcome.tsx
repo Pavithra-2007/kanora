@@ -15,7 +15,7 @@ export default function WelcomeScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <AuthBrandLogo />
+        <AuthBrandLogo maxWidth={300} />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={70}>
@@ -63,7 +63,7 @@ export default function WelcomeScreen() {
 
       <AnimatedEntrance delay={240}>
         <Link href="/explore" asChild>
-          <AppButton label="EXPLORE KANORA" labelColor={AuthBrand.forestGreen} variant="ghost" />
+          <AppButton label="EXPLORE KANORA" labelColor={AuthBrand.forestGreen} variant="ghost" size="small" />
         </Link>
       </AnimatedEntrance>
     </ScreenContainer>
@@ -84,7 +84,7 @@ function NinjaPair() {
       />
       <View style={styles.sceneDivider} />
       <NinjaPortrait
-        source={require('../../assets/branding/welcome-boy-ninja.jpg')}
+        source={require('../../assets/branding/welcome-boy-ninja-portrait.jpg')}
         label="BOY NINJA"
         accessibilityLabel="Boy ninja in a cherry blossom mountain valley"
       />
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   screen: { backgroundColor: AuthBrand.softCream },
   content: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'stretch',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   tagline: { textAlign: 'center', fontWeight: '500' },
   scene: {
     width: '100%',
-    aspectRatio: 2.15,
+    height: 158,
     flexDirection: 'row',
     overflow: 'hidden',
     borderRadius: BorderRadius.lg,
