@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 
 import { AppText } from './AppText';
-import { BorderRadius, Spacing, colors } from '@/constants/theme';
+import { BorderRadius, Spacing } from '@/constants/theme';
+import { useAppTheme } from '@/theme';
 
 export type AppInputProps = TextInputProps & {
   label: string;
@@ -24,17 +25,22 @@ export function AppInput({
   style,
   onFocus,
   onBlur,
+  accessibilityLabel,
+  accessibilityHint,
   ...props
 }: AppInputProps) {
   const [focused, setFocused] = useState(false);
+  const theme = useAppTheme();
 
   return (
     <View style={[styles.container, containerStyle]}>
-      <AppText variant="bodySmall" style={styles.label}>{label}</AppText>
+      <AppText variant="bodySmall" style={[styles.label, { color: theme.text }]}>{label}</AppText>
       <TextInput
-        accessibilityLabel={props.accessibilityLabel ?? label}
-        placeholderTextColor={colors.secondaryText}
-        selectionColor={colors.primary}
+        {...props}
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={error ? `Error: ${error}` : accessibilityHint}
+        placeholderTextColor={theme.secondaryText}
+        selectionColor={theme.primary}
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
@@ -43,27 +49,27 @@ export function AppInput({
           setFocused(false);
           onBlur?.(event);
         }}
-        style={[styles.input, focused && styles.inputFocused, error && styles.inputError, style]}
-        {...props}
+        style={[
+          styles.input,
+          { backgroundColor: theme.surface, color: theme.text, borderColor: theme.border },
+          focused && { borderColor: theme.primary },
+          error && { borderColor: theme.error },
+          style,
+        ]}
       />
-      {error ? <AppText variant="caption" tone={colors.error}>{error}</AppText> : null}
+      {error ? <AppText variant="caption" tone={theme.error} accessibilityLiveRegion="polite">{error}</AppText> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: Spacing.xs },
-  label: { color: colors.text, fontWeight: '600' },
+  label: { fontWeight: '600' },
   input: {
     minHeight: 52,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: BorderRadius.md,
-    backgroundColor: colors.surface,
     paddingHorizontal: Spacing.md,
-    color: colors.text,
     fontSize: 16,
   },
-  inputFocused: { borderColor: colors.primary },
-  inputError: { borderColor: colors.error },
 });

@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 
 import { AppText } from './AppText';
-import { BorderRadius, Spacing, colors } from '@/constants/theme';
+import { BorderRadius, Spacing } from '@/constants/theme';
+import { useAppTheme } from '@/theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 type ButtonSize = 'regular' | 'small';
@@ -29,12 +30,25 @@ export function AppButton({
   loading = false,
   disabled = false,
   style,
+  accessibilityLabel,
   ...props
 }: AppButtonProps) {
+  const theme = useAppTheme();
   const isDisabled = disabled || loading;
   const pressableStyle = (state: PressableStateCallbackType) => [
     styles.button,
-    styles[variant],
+    {
+      backgroundColor:
+        variant === 'primary'
+          ? theme.primary
+          : variant === 'secondary'
+            ? theme.secondary
+            : variant === 'outline'
+              ? theme.surface
+              : 'transparent',
+      borderWidth: variant === 'outline' ? 1 : 0,
+      borderColor: variant === 'outline' ? theme.primary : 'transparent',
+    },
     size === 'small' && styles.small,
     state.pressed && !isDisabled && styles.pressed,
     isDisabled && styles.disabled,
@@ -44,14 +58,15 @@ export function AppButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       style={pressableStyle}
       {...props}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.surface : colors.primary} />
+        <ActivityIndicator color={variant === 'primary' ? theme.onPrimary : theme.primary} />
       ) : (
-        <AppText variant="button" tone={buttonTextColor[variant]}>
+        <AppText variant="button" tone={buttonTextColor(theme)[variant]}>
           {label}
         </AppText>
       )}
@@ -59,26 +74,22 @@ export function AppButton({
   );
 }
 
-const buttonTextColor: Record<ButtonVariant, string> = {
-  primary: colors.surface,
-  secondary: colors.text,
-  outline: colors.primary,
-  ghost: colors.primary,
-};
+const buttonTextColor = (theme: ReturnType<typeof useAppTheme>): Record<ButtonVariant, string> => ({
+  primary: theme.onPrimary,
+  secondary: theme.text,
+  outline: theme.primaryDark,
+  ghost: theme.primaryDark,
+});
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
+    minHeight: 48,
     paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.secondary },
-  outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary },
-  ghost: { backgroundColor: 'transparent' },
-  small: { minHeight: 40, paddingHorizontal: Spacing.md },
+  small: { minHeight: 48, paddingHorizontal: Spacing.md },
   pressed: { opacity: 0.78, transform: [{ scale: 0.99 }] },
   disabled: { opacity: 0.5 },
 });

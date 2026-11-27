@@ -1,100 +1,114 @@
-import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
-import { AppButton } from '@/components/common';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { colors } from '@/theme';
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  BrandPlaceholder,
+  ScreenContainer,
+} from '@/components/common';
+import { BorderRadius, Spacing } from '@/constants/theme';
+import { useAppTheme } from '@/theme';
 
 export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.hero}>
-          <ThemedText style={styles.eyebrow}>YOUR JAPANESE JOURNEY</ThemedText>
-          <ThemedText type="title" style={styles.title}>
-            こんにちは
-          </ThemedText>
-          <ThemedText type="subtitle" style={styles.brand}>KANORA</ThemedText>
-          <ThemedText style={styles.description}>
-            Learn Japanese one small step at a time, from your first kana to JLPT N1.
-          </ThemedText>
-        </ThemedView>
+  const theme = useAppTheme();
 
-        <ThemedView style={styles.card}>
-          <ThemedText style={styles.cardEyebrow}>A FRIENDLY PLACE TO BEGIN</ThemedText>
-          <ThemedText type="subtitle" style={styles.cardTitle}>
-            Start with the basics
-          </ThemedText>
-          <ThemedText style={styles.cardDescription}>
-            Kana, useful words, listening, and practice will come together in your learning path.
-          </ThemedText>
-          <ThemedView style={styles.levelPill}>
-            <ThemedText style={styles.levelText}>JLPT N5  <ThemedText style={styles.arrow}>→</ThemedText>  N1</ThemedText>
-          </ThemedView>
-        </ThemedView>
+  return (
+    <ScreenContainer scrollable contentContainerStyle={styles.content}>
+      <View style={styles.topBar}>
+        <BrandPlaceholder />
         <Link href="/profile" asChild>
-          <AppButton label="View profile" variant="outline" />
+          <AppButton
+            label="Profile"
+            accessibilityLabel="Open profile"
+            variant="outline"
+            size="small"
+            style={styles.profileButton}
+          />
         </Link>
-      </SafeAreaView>
-    </ThemedView>
+      </View>
+
+      <AppHeader title="こんにちは" subtitle="A little Japanese, at your pace." style={styles.header} />
+
+      <AppCard style={styles.heroCard}>
+        <View style={styles.heroCopy}>
+          <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>
+            YOUR LEARNING JOURNEY
+          </AppText>
+          <AppText variant="heading2">Start with the essentials</AppText>
+          <AppText variant="bodyMedium" tone={theme.secondaryText}>
+            Build a strong foundation in kana before moving on to words, kanji, and JLPT practice.
+          </AppText>
+        </View>
+        <View style={styles.levelRow} accessibilityLabel="JLPT levels from N5 to N1">
+          {['N5', 'N4', 'N3', 'N2', 'N1'].map((level, index) => (
+            <View
+              key={level}
+              style={[
+                styles.levelPill,
+                { backgroundColor: index === 0 ? theme.primarySoft : theme.surfaceSecondary },
+              ]}>
+              <AppText variant="caption" tone={index === 0 ? theme.primaryDark : theme.secondaryText}>
+                {level}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      </AppCard>
+
+      <View style={styles.sectionHeading}>
+        <AppText variant="heading3">A gentle place to begin</AppText>
+        <AppText variant="bodySmall" tone={theme.secondaryText}>
+          Your learning path starts with the Japanese writing systems.
+        </AppText>
+      </View>
+
+      <AppCard variant="flat" style={styles.nextStepCard}>
+        <View style={[styles.kanaBadge, { backgroundColor: theme.primarySoft }]}>
+          <AppText variant="heading2" tone={theme.primaryDark}>あ</AppText>
+        </View>
+        <View style={styles.nextStepCopy}>
+          <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>
+            FIRST MILESTONE
+          </AppText>
+          <AppText variant="heading3">Hiragana & Katakana</AppText>
+          <AppText variant="bodySmall" tone={theme.secondaryText}>
+            Get to know the sounds and shapes of Japanese kana.
+          </AppText>
+        </View>
+        <Link href="/(tabs)/lessons" asChild>
+          <AppButton label="View learning path" variant="outline" />
+        </Link>
+      </AppCard>
+
+      <AppCard style={styles.noteCard}>
+        <AppText variant="heading3">Your N5 foundation is ready</AppText>
+        <AppText variant="bodySmall" tone={theme.secondaryText}>
+          Begin with hiragana, everyday introductions, simple sentence patterns, and numbers.
+        </AppText>
+        <Link href="/(tabs)/lessons" asChild>
+          <AppButton label="Browse N5 lessons" variant="outline" />
+        </Link>
+      </AppCard>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  safeArea: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 28,
-    paddingBottom: 36,
-    gap: 28,
-  },
-  hero: {
-    backgroundColor: 'transparent',
-    gap: 12,
-    paddingTop: 36,
-    paddingBottom: 28,
-  },
-  eyebrow: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 2 },
-  title: {
-    color: colors.primary,
-    fontSize: 58,
-    lineHeight: 70,
-  },
-  brand: { color: colors.text, fontSize: 32, fontWeight: '700', letterSpacing: 4, lineHeight: 40 },
-  description: { color: colors.muted, fontSize: 17, lineHeight: 27, maxWidth: 390 },
-  card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 28,
-    padding: 24,
-    gap: 14,
-    shadowColor: colors.text,
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
-  },
-  cardEyebrow: { color: colors.primary, fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
-  cardTitle: { color: colors.text, fontSize: 26, lineHeight: 34 },
-  cardDescription: { color: colors.muted, fontSize: 15, lineHeight: 24 },
-  levelPill: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    backgroundColor: '#FFF1F4',
-    borderRadius: 999,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  levelText: { color: colors.text, fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
-  arrow: { color: colors.primary, fontWeight: '700' },
+  content: { paddingVertical: Spacing.xl, gap: Spacing.xl },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  profileButton: { minWidth: 88 },
+  header: { marginTop: Spacing.xs },
+  heroCard: { gap: Spacing.lg, borderRadius: BorderRadius.xl, padding: Spacing.xl },
+  heroCopy: { gap: Spacing.sm },
+  eyebrow: { letterSpacing: 1.4, fontWeight: '700' },
+  levelRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+  levelPill: { minWidth: 48, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: BorderRadius.pill, paddingHorizontal: Spacing.sm },
+  sectionHeading: { gap: Spacing.xs },
+  nextStepCard: { gap: Spacing.md, alignItems: 'flex-start' },
+  kanaBadge: { width: 56, height: 56, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },
+  nextStepCopy: { gap: Spacing.xs, width: '100%' },
+  noteCard: { gap: Spacing.sm },
 });

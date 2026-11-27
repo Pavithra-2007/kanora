@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Expo mobile environment files (keep the documented example tracked)
+**/.env
+**/.env.*
+!**/.env.example
+
+# Node API dependencies and compiled output
+**/node_modules/
+/backend/dist/

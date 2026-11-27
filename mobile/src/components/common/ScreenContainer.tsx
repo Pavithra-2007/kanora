@@ -8,7 +8,8 @@ import {
 import type { PropsWithChildren } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, Spacing, colors } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useAppTheme } from '@/theme';
 
 export type ScreenContainerProps = PropsWithChildren<{
   scrollable?: boolean;
@@ -22,8 +23,9 @@ export function ScreenContainer({
   style,
   contentContainerStyle,
 }: ScreenContainerProps) {
+  const theme = useAppTheme();
   return (
-    <SafeAreaView style={[styles.safeArea, style]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }, style]}>
       {scrollable ? (
         <ScrollView
           style={styles.width}
@@ -39,7 +41,7 @@ export function ScreenContainer({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background, alignItems: 'center' },
+  safeArea: { flex: 1, alignItems: 'center' },
   width: { width: '100%', maxWidth: MaxContentWidth },
   content: { flexGrow: 1, padding: Spacing.lg, gap: Spacing.md },
 });

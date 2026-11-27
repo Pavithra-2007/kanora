@@ -1,26 +1,27 @@
-import { Text, type TextProps, type TextStyle } from 'react-native';
-import type { StyleProp } from 'react-native';
+import { Text, type ColorValue, type TextProps, type TextStyle, type StyleProp } from 'react-native';
 
-import { Typography, colors } from '@/constants/theme';
+import { Typography } from '@/constants/theme';
+import { useAppTheme } from '@/theme';
 
 type AppTextVariant = keyof typeof Typography;
 
 export type AppTextProps = TextProps & {
   variant?: AppTextVariant;
-  tone?: string;
+  tone?: ColorValue;
 };
 
 export function AppText({
   variant = 'body',
-  tone = colors.text,
+  tone,
   style,
   ...props
 }: AppTextProps) {
+  const theme = useAppTheme();
   return (
     <Text
       accessibilityRole={props.accessibilityRole ?? 'text'}
       {...props}
-      style={[Typography[variant] as StyleProp<TextStyle>, { color: tone }, style]}
+      style={[Typography[variant] as StyleProp<TextStyle>, { color: tone ?? theme.text }, style]}
     />
   );
 }
