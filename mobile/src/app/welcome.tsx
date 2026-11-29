@@ -1,14 +1,29 @@
+import { SymbolView } from 'expo-symbols';
 import { Link } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppButton, AppText, AuthGlassPanel, AuthScreenShell, AuthBrandLogo } from '@/components/common';
 
 export default function WelcomeScreen() {
   return (
-    <AuthScreenShell contentStyle={styles.content}>
+    <AuthScreenShell atmosphere="welcome" contentStyle={styles.content}>
       <StatusBar style="light" />
-      <View style={styles.brandPlate}><AuthBrandLogo maxWidth={270} /></View>
+      <View style={styles.topBar}>
+        <View style={styles.logoWrap}><AuthBrandLogo maxWidth={138} /></View>
+        <Link href="/profile" asChild>
+          <Pressable accessibilityRole="link" accessibilityLabel="Settings" style={styles.settingsButton}>
+            <SymbolView
+              name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
+              size={19}
+              weight="regular"
+              tintColor="#FFF8F4"
+              style={styles.settingsSymbol}
+            />
+          </Pressable>
+        </Link>
+      </View>
+
       <AuthGlassPanel style={styles.panel}>
         <View style={styles.greeting}>
           <AppText variant="heading1" tone="#FFF8F4" style={styles.japanese}>こんにちは</AppText>
@@ -31,9 +46,12 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { justifyContent: 'flex-end', paddingBottom: 26, gap: 20 },
-  brandPlate: { width: '78%', maxWidth: 300, alignSelf: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(255, 248, 241, 0.94)', paddingHorizontal: 10 },
-  panel: { maxWidth: 480, alignSelf: 'center', alignItems: 'stretch', gap: 20 },
+  content: { justifyContent: 'space-between', paddingTop: 6, paddingBottom: 22, gap: 18 },
+  topBar: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  logoWrap: { width: 138, height: 70, justifyContent: 'center', overflow: 'hidden', borderRadius: 10 },
+  settingsButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15, 24, 30, 0.52)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
+  settingsSymbol: { width: 20, height: 20 },
+  panel: { maxWidth: 480, alignSelf: 'center', alignItems: 'stretch', gap: 18, padding: 20 },
   greeting: { alignItems: 'center', gap: 4 },
   japanese: { textAlign: 'center', letterSpacing: 1.6 },
   tagline: { textAlign: 'center', fontWeight: '500' },
