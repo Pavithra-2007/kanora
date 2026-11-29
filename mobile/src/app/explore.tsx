@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AnimatedEntrance, AppButton, AppCard, AppText, ScreenContainer, SakuraBloom } from '@/components/common';
 import { AuthBrand } from '@/constants/auth-brand';
@@ -11,6 +11,11 @@ const artTints = ['#FBE8EC', '#FFF0E5', '#EFF4EC', '#F4EFFA'] as const;
 
 export default function ExploreScreen() {
   const theme = useAppTheme();
+  const { width: windowWidth, fontScale } = useWindowDimensions();
+  const pageContentWidth = Math.min(windowWidth - Spacing.lg * 2, 760);
+  const foodGridWidth = Math.max(0, pageContentWidth - Spacing.md * 2 - 2);
+  const foodColumns = foodGridWidth >= 316 && fontScale < 1.2 ? 4 : 3;
+  const foodCellWidth = Math.max(0, (foodGridWidth - Spacing.xs * (foodColumns - 1)) / foodColumns);
   return (
     <ScreenContainer scrollable style={styles.screen} contentContainerStyle={styles.page}>
       <AnimatedEntrance>
@@ -101,31 +106,30 @@ export default function ExploreScreen() {
 
       <AnimatedEntrance delay={190}>
         <AppCard style={[styles.foodCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={styles.foodHeader}>
-            <View style={styles.foodHeadingCopy}>
-              <AppText variant="caption" tone={AuthBrand.peachCoral} style={styles.brandLabel}>04 · A TASTE OF JAPAN</AppText>
-              <AppText variant="heading2" tone={AuthBrand.forestGreen}>Familiar favourites</AppText>
-              <AppText variant="bodySmall" tone={theme.secondaryText}>Open a dish for its Japanese name, ingredients, and a simple recipe.</AppText>
-            </View>
-            <AppText variant="display" accessibilityLabel="Japanese food illustration">🍱</AppText>
+          <View style={styles.foodHeadingCopy}>
+            <AppText variant="caption" tone={theme.accent} style={styles.brandLabel}>04 · A TASTE OF JAPAN</AppText>
+            <AppText variant="heading2" tone={AuthBrand.forestGreen}>Familiar Favourites</AppText>
+            <AppText variant="bodySmall" tone={theme.secondaryText}>Explore Japan&apos;s favourite dishes.</AppText>
           </View>
           <View style={styles.foodGrid}>
             {foodHighlights.map((food, index) => <Link key={food.title} href="/culture" asChild>
-              <Pressable accessibilityRole="link" style={({ pressed }) => [styles.foodTile, { backgroundColor: artTints[index % artTints.length], opacity: pressed ? 0.82 : 1 }]}>
-                <AppText variant="heading3" accessibilityLabel={`${food.title} illustration`}>{food.icon}</AppText>
-                <AppText variant="caption" tone={theme.secondaryText}>{food.japanese}</AppText>
-                <AppText variant="caption" tone={AuthBrand.forestGreen} style={styles.foodName}>{food.title}</AppText>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${food.title}, ${food.japanese}`} style={({ pressed }) => [styles.foodTile, { width: foodCellWidth, backgroundColor: theme.surfaceSecondary, borderColor: theme.border, opacity: pressed ? 0.82 : 1 }]}>
+                <View style={[styles.foodIcon, { backgroundColor: theme.primarySoft }]}>
+                  <AppText variant="bodyLarge" accessibilityLabel={`${food.title} illustration`}>{food.icon}</AppText>
+                </View>
+                <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.foodJapanese}>{food.japanese}</AppText>
+                <AppText variant="caption" tone={theme.secondaryText} style={styles.foodName}>{food.title}</AppText>
               </Pressable>
             </Link>)}
           </View>
-          <Link href="/culture" asChild><AppButton label="Explore food & traditions" variant="primary" labelColor={AuthBrand.forestGreen} /></Link>
+          <Link href="/culture" asChild><AppButton label="EXPLORE FOOD" variant="primary" labelColor={AuthBrand.forestGreen} style={styles.foodButton} /></Link>
         </AppCard>
       </AnimatedEntrance>
 
       <View style={styles.footer}>
         <SakuraBloom style={styles.footerBloom} />
-        <AppText variant="bodySmall" tone={theme.secondaryText} style={styles.footerText}>Every place and era holds more than one story. Keep exploring with curiosity.</AppText>
-        <Link href="/(tabs)/home" asChild><AppButton label="Back to KANORA" variant="outline" labelColor={AuthBrand.forestGreen} /></Link>
+        <AppText variant="bodySmall" tone={theme.secondaryText} style={styles.footerText}>Keep exploring Japan with curiosity.</AppText>
+        <Link href="/(tabs)/home" asChild><AppButton label="BACK TO KANORA" variant="outline" labelColor={AuthBrand.forestGreen} style={styles.backButton} /></Link>
       </View>
     </ScreenContainer>
   );
@@ -142,7 +146,7 @@ function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: 
 
 const styles = StyleSheet.create({
   screen: { backgroundColor: AuthBrand.softCream },
-  page: { flexGrow: 1, alignItems: 'stretch', paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.xl, gap: Spacing.xl },
+  page: { flexGrow: 1, alignItems: 'stretch', paddingHorizontal: Spacing.lg, paddingTop: 0, paddingBottom: Spacing.xl, gap: Spacing.lg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.xs, marginBottom: Spacing.md },
   brandLabel: { letterSpacing: 1.1, fontWeight: '700' },
   hero: { height: 246, padding: Spacing.lg, borderRadius: BorderRadius.lg, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: AuthBrand.forestGreen },
@@ -156,7 +160,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 36, lineHeight: 44 },
   heroSubtitle: { maxWidth: 280 },
   heroSeal: { position: 'absolute', right: Spacing.lg, bottom: Spacing.lg, zIndex: 2 },
-  sectionHeading: { gap: Spacing.xs, marginBottom: Spacing.sm },
+  sectionHeading: { gap: Spacing.xs, marginBottom: Spacing.xs },
   sectionEyebrow: { letterSpacing: 1.2, fontWeight: '700' },
   timeline: { gap: Spacing.sm },
   timelineItem: { flexDirection: 'row', gap: Spacing.sm },
@@ -178,13 +182,16 @@ const styles = StyleSheet.create({
   sectionHeadRow: { width: '100%' },
   discoveryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   discoveryCard: { flexBasis: '47%', flexGrow: 1, minWidth: 140, minHeight: 142, borderWidth: 1, borderRadius: BorderRadius.lg, padding: Spacing.md, gap: Spacing.xs },
-  foodCard: { gap: Spacing.md },
-  foodHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  foodHeadingCopy: { flex: 1, gap: Spacing.xs },
-  foodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
-  foodTile: { flexBasis: '23%', flexGrow: 1, minWidth: 67, minHeight: 92, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center', gap: 2, padding: Spacing.xs },
-  foodName: { textAlign: 'center', fontWeight: '600' },
-  footer: { alignItems: 'center', gap: Spacing.sm, paddingTop: Spacing.md },
-  footerBloom: { fontSize: 28 },
+  foodCard: { gap: Spacing.sm, padding: Spacing.md, borderRadius: BorderRadius.lg },
+  foodHeadingCopy: { gap: Spacing.xxs },
+  foodGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap: Spacing.xs },
+  foodTile: { minHeight: 94, borderWidth: 1, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: Spacing.xxs, paddingVertical: Spacing.xs },
+  foodIcon: { width: 34, height: 34, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  foodJapanese: { textAlign: 'center', lineHeight: 20, fontWeight: '600' },
+  foodName: { textAlign: 'center', lineHeight: 16 },
+  foodButton: { width: '100%', alignSelf: 'stretch', minHeight: 50 },
+  footer: { alignItems: 'center', gap: Spacing.xs, paddingTop: Spacing.xs },
+  footerBloom: { fontSize: 24 },
   footerText: { textAlign: 'center', maxWidth: 440 },
+  backButton: { width: '100%', maxWidth: 320, alignSelf: 'center', minHeight: 48, paddingHorizontal: Spacing.xl },
 });
