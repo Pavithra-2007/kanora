@@ -120,18 +120,16 @@ export default function LoginScreen() {
 
       <AnimatedEntrance delay={190}>
         <View style={styles.footer}>
-          <View style={styles.footerLinkRow}>
-            <AppText variant="bodySmall" tone={AuthBrand.forestGreen}>
-              Don’t have an account?
-            </AppText>
-            <Link href="/register" asChild>
-              <Pressable accessibilityRole="link" style={styles.inlineLink}>
-                <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.linkText}>
-                  Create Account
-                </AppText>
-              </Pressable>
-            </Link>
-          </View>
+          <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.accountPrompt}>
+            Don’t have an account?
+          </AppText>
+          <Link href="/register" asChild>
+            <Pressable accessibilityRole="link" style={styles.inlineLink}>
+              <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.linkText}>
+                Create Account
+              </AppText>
+            </Pressable>
+          </Link>
           <Link href="/welcome" asChild>
             <AppButton label="Back to welcome" variant="ghost" size="small" style={styles.backButton} />
           </Link>
@@ -177,16 +175,15 @@ const styles = StyleSheet.create({
     borderColor: AuthBrand.blossomPink,
     borderRadius: BorderRadius.md,
   },
-  footer: { alignItems: 'center', gap: Spacing.xxs },
-  footerLinkRow: {
+  footer: { width: '100%', alignItems: 'center', gap: Spacing.xxs },
+  accountPrompt: {
+    width: '100%',
+    flexShrink: 1,
+    textAlign: 'center',
     minHeight: 44,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    columnGap: Spacing.xs,
+    textAlignVertical: 'center',
   },
-  inlineLink: { minHeight: 44, justifyContent: 'center' },
+  inlineLink: { minHeight: 44, minWidth: 64, paddingHorizontal: Spacing.sm, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontWeight: '700', textDecorationLine: 'underline' },
   backButton: { minHeight: 40 },
 });
