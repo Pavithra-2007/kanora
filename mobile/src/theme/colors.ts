@@ -3,17 +3,17 @@ import { Platform } from 'react-native';
 /** Semantic color palettes. Keep component colors in this file only. */
 export const themes = {
   light: {
-    primary: '#FFC1CC',
+    primary: '#E096A8',
     primaryDark: '#334236',
-    primarySoft: '#FBE8EC',
+    primarySoft: '#FCEBF0',
     peachSoft: '#FFF0E5',
     sageSoft: '#EFF4EC',
     sage: '#A8C5A0',
     secondary: '#FFB08A',
     secondarySoft: '#F4EFFA',
-    background: '#FFF6E9',
-    surface: '#FFFEFB',
-    surfaceSecondary: '#FFF3F5',
+    background: '#FFFFFF',
+    surface: '#FFFFFF',
+    surfaceSecondary: '#FFF7F9',
     text: '#334236',
     secondaryText: '#6E716A',
     muted: '#6E716A',
@@ -22,8 +22,8 @@ export const themes = {
     warning: '#E9B66B',
     error: '#A33F46',
     errorSoft: '#FBEDEC',
-    border: '#E9E0D5',
-    accent: '#B8A5D6',
+    border: '#E9DDE1',
+    accent: '#D76583',
     onPrimary: '#334236',
   },
   dark: {

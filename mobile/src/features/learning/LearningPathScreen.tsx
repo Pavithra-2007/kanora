@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'expo-router';
+import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import { Spacing } from '@/constants/theme';
 import { hiraganaMicroLessons, katakanaMicroLessons, type MicroLessonUnit } from '@/features/kana/micro-lessons';
 import type { KanaScript } from '@/features/kana/kana-data';
 import { fetchLessons } from '@/services/lesson-api';
+import { fallbackDestination, lessonDestinations } from './japan-destinations';
 import { useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
 
@@ -75,12 +77,10 @@ export default function LearningPathScreen() {
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={130}>
-      <View style={styles.sectionTitle}>
-        <AppText variant="heading3">N5 starter lessons</AppText>
-        <AppText variant="bodySmall" tone={theme.secondaryText}>
-          Original KANORA material for beginner foundations, with references shown inside each lesson.
-        </AppText>
-      </View>
+        <View style={styles.sectionTitle}>
+          <AppText variant="heading2">Journey through Japan</AppText>
+          <AppText variant="bodySmall" tone={theme.secondaryText}>{lessons.isSuccess ? `N5 · ${lessons.data.length} published lessons` : 'N5 · Beginner route'}</AppText>
+        </View>
       </AnimatedEntrance>
 
       {lessons.isLoading ? (
@@ -99,25 +99,34 @@ export default function LearningPathScreen() {
           <AppText variant="bodySmall" tone={theme.secondaryText}>The first N5 lessons will appear here when content is published.</AppText>
         </AppCard>
       ) : null}
-      {lessons.data?.map((lesson, index) => (
-        <AnimatedEntrance key={lesson.slug} delay={170 + index * 70}>
-        <AppCard style={styles.lessonCard}>
-          <View style={[styles.glyph, { backgroundColor: index === 0 ? theme.primarySoft : theme.surfaceSecondary }]}>
-            <AppText variant="heading3" tone={theme.primaryDark}>{categoryGlyph[lesson.category] ?? '語'}</AppText>
-          </View>
-          <View style={styles.lessonCopy}>
-            <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>
-              N5 · {lesson.estimatedMinutes} MIN
-            </AppText>
-            <AppText variant="heading3">{lesson.title}</AppText>
-            <AppText variant="bodySmall" tone={theme.secondaryText}>{lesson.description}</AppText>
-            <Link href={{ pathname: '/lesson/[slug]', params: { slug: lesson.slug } }} asChild>
-              <AppButton label="Open lesson" variant="outline" />
-            </Link>
-          </View>
-        </AppCard>
-        </AnimatedEntrance>
-      ))}
+      {lessons.data?.map((lesson, index) => {
+        const destination = lessonDestinations[lesson.slug] ?? fallbackDestination;
+        return (
+          <AnimatedEntrance key={lesson.slug} delay={170 + index * 65}>
+            <View style={[styles.destinationStop, index % 2 === 0 ? styles.stopLeft : styles.stopRight]}>
+              <View style={[styles.stopMarker, index % 2 === 0 ? styles.stopMarkerLeft : styles.stopMarkerRight, { backgroundColor: theme.primary, borderColor: theme.primarySoft }]}>
+                <AppText variant="heading3" tone={theme.primaryDark}>{categoryGlyph[lesson.category] ?? '語'}</AppText>
+              </View>
+              <AppCard style={styles.destinationCard} variant="outlined">
+                <View style={styles.destinationHeading}>
+                  <View style={styles.cityBadge}><AppText variant="bodyMedium" tone={theme.primaryDark}>{destination.symbol}</AppText></View>
+                  <View style={styles.cityCopy}>
+                    <AppText variant="caption" tone={theme.primaryDark}>{destination.region.toUpperCase()} · N5</AppText>
+                    <AppText variant="subheading">{destination.city}</AppText>
+                  </View>
+                  {destination.image ? <Image source={destination.image} accessibilityLabel={`${destination.city} street and cherry blossoms`} style={styles.destinationImage} contentFit="cover" /> : null}
+                </View>
+                <AppText variant="bodySmall">{lesson.title}</AppText>
+                <AppText variant="caption" tone={theme.secondaryText}>{lesson.estimatedMinutes} min · {lesson.description}</AppText>
+                <Link href={{ pathname: '/lesson/[slug]', params: { slug: lesson.slug } }} asChild>
+                  <AppButton label="Start lesson" size="small" />
+                </Link>
+              </AppCard>
+            </View>
+            {index < (lessons.data?.length ?? 0) - 1 ? <View style={[styles.routeConnector, { backgroundColor: theme.primarySoft }]} /> : null}
+          </AnimatedEntrance>
+        );
+      })}
     </ScreenContainer>
   );
 }
@@ -150,6 +159,18 @@ const styles = StyleSheet.create({
   lessonCopy: { flex: 1, gap: Spacing.sm },
   eyebrow: { fontWeight: '700', letterSpacing: 0.8 },
   stateCard: { gap: Spacing.sm },
+  destinationStop: { width: '100%', minHeight: 164, justifyContent: 'center', paddingVertical: Spacing.sm },
+  stopLeft: { alignItems: 'flex-start', paddingRight: '22%' },
+  stopRight: { alignItems: 'flex-end', paddingLeft: '22%' },
+  stopMarker: { position: 'absolute', zIndex: 1, top: '45%', width: 42, height: 42, borderRadius: 21, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
+  stopMarkerLeft: { left: '76%' },
+  stopMarkerRight: { left: '16%' },
+  routeConnector: { width: 3, height: 26, borderRadius: 2, alignSelf: 'center', marginVertical: 2 },
+  destinationCard: { width: '100%', gap: Spacing.xs, padding: Spacing.md, borderRadius: 20 },
+  destinationHeading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  cityBadge: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCEBF0' },
+  cityCopy: { flex: 1, gap: 2 },
+  destinationImage: { width: 66, height: 52, borderRadius: 12 },
 });
 
 type KanaMapNode = {

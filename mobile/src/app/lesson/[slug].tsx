@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AnimatedEntrance, AnswerFeedback, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { Spacing } from '@/constants/theme';
 import { fetchLesson } from '@/services/lesson-api';
+import { fallbackDestination, lessonDestinations } from '@/features/learning/japan-destinations';
 import { useAppTheme } from '@/theme';
 
 export default function LessonScreen() {
@@ -28,6 +30,7 @@ export default function LessonScreen() {
   }
 
   const item = lesson.data;
+  const destination = lessonDestinations[item.slug] ?? fallbackDestination;
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
@@ -35,6 +38,24 @@ export default function LessonScreen() {
       </AnimatedEntrance>
       <AnimatedEntrance delay={50}>
         <AppHeader title={item.title} subtitle={`${item.level} · ${item.estimatedMinutes} minutes`} />
+      </AnimatedEntrance>
+
+      <AnimatedEntrance delay={80}>
+        <AppCard style={styles.destinationCard} variant="outlined">
+          {destination.image ? <Image source={destination.image} accessibilityLabel={`${destination.city} in spring`} contentFit="cover" style={styles.destinationHero} /> : (
+            <View style={[styles.cityHero, { backgroundColor: theme.primarySoft }]}>
+              <AppText variant="display" tone={theme.primaryDark}>{destination.symbol}</AppText>
+              <AppText variant="caption" tone={theme.secondaryText}>{destination.region.toUpperCase()}</AppText>
+            </View>
+          )}
+          <AppText variant="caption" tone={theme.primaryDark}>JAPAN · {destination.region.toUpperCase()}</AppText>
+          <AppText variant="heading3">A stop in {destination.city}</AppText>
+          <AppText variant="bodySmall" tone={theme.secondaryText}>{destination.fact}</AppText>
+          <View style={[styles.destinationWord, { backgroundColor: theme.surfaceSecondary }]}>
+            <AppText variant="subheading">{destination.vocabulary.japanese}</AppText>
+            <AppText variant="caption" tone={theme.primaryDark}>{destination.vocabulary.reading} · {destination.vocabulary.meaning}</AppText>
+          </View>
+        </AppCard>
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={100}>
@@ -121,4 +142,8 @@ const styles = StyleSheet.create({
   exerciseSection: { gap: Spacing.md, marginTop: Spacing.md },
   exerciseCard: { gap: Spacing.sm },
   option: { minHeight: 46, borderWidth: 1, borderRadius: 12, justifyContent: 'center', paddingHorizontal: Spacing.md },
+  destinationCard: { gap: Spacing.sm, overflow: 'hidden' },
+  destinationHero: { width: '100%', height: 164, borderRadius: 16 },
+  cityHero: { minHeight: 110, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: Spacing.xs },
+  destinationWord: { padding: Spacing.sm, borderRadius: 12, gap: 2 },
 });
