@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -22,9 +22,8 @@ export default function LessonScreen() {
   if (lesson.isError || !lesson.data) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title="Lesson unavailable" subtitle="We couldn’t load this lesson." />
+        <AppHeader title="Lesson unavailable" subtitle="We couldn’t load this lesson." backFallback="/(tabs)/lessons" />
         <AppButton label="Try again" variant="outline" onPress={() => void lesson.refetch()} />
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Back to lessons" variant="ghost" /></Link>
       </ScreenContainer>
     );
   }
@@ -34,10 +33,9 @@ export default function LessonScreen() {
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <Link href="/(tabs)/lessons" asChild><AppButton label="All lessons" variant="ghost" size="small" /></Link>
       </AnimatedEntrance>
       <AnimatedEntrance delay={50}>
-        <AppHeader title={item.title} subtitle={`${item.level} · ${item.estimatedMinutes} minutes`} />
+        <AppHeader title={item.title} subtitle={`${item.level} · ${item.estimatedMinutes} minutes`} backFallback="/(tabs)/lessons" />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={80}>

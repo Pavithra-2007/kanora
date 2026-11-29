@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { AnimatedEntrance, AppButton, AppCard, AppText, ScreenContainer, SakuraBloom } from '@/components/common';
+import { AnimatedEntrance, AppBackButton, AppButton, AppCard, AppText, ScreenContainer, SakuraBloom } from '@/components/common';
 import { AuthBrand } from '@/constants/auth-brand';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { cultureDiscoveries, foodHighlights, historicalFigures, historyPeriods, historyRoles } from '@/features/history/history-data';
@@ -20,6 +20,7 @@ export default function ExploreScreen() {
     <ScreenContainer scrollable style={styles.screen} contentContainerStyle={styles.page}>
       <AnimatedEntrance>
         <View style={styles.topBar}>
+          <AppBackButton fallbackHref="/welcome" accessibilityLabel="Back to KANORA welcome" />
           <AppText variant="caption" tone={AuthBrand.forestGreen} style={styles.brandLabel}>NIHONGO · にほんご</AppText>
           <AppText variant="caption" tone={AuthBrand.muted}>JAPAN, THROUGH TIME</AppText>
         </View>
@@ -129,7 +130,6 @@ export default function ExploreScreen() {
       <View style={styles.footer}>
         <SakuraBloom style={styles.footerBloom} />
         <AppText variant="bodySmall" tone={theme.secondaryText} style={styles.footerText}>Keep exploring Japan with curiosity.</AppText>
-        <Link href="/(tabs)/home" asChild><AppButton label="BACK TO KANORA" variant="outline" labelColor={AuthBrand.forestGreen} style={styles.backButton} /></Link>
       </View>
     </ScreenContainer>
   );
@@ -193,5 +193,4 @@ const styles = StyleSheet.create({
   footer: { alignItems: 'center', gap: Spacing.xs, paddingTop: Spacing.xs },
   footerBloom: { fontSize: 24 },
   footerText: { textAlign: 'center', maxWidth: 440 },
-  backButton: { width: '100%', maxWidth: 320, alignSelf: 'center', minHeight: 48, paddingHorizontal: Spacing.xl },
 });

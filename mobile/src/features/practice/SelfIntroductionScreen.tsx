@@ -84,7 +84,7 @@ export default function SelfIntroductionScreen() {
 
   return (
     <ScreenContainer scrollable keyboardAware contentContainerStyle={styles.content}>
-      <AppHeader title="Self Introduction Practice" subtitle="自己紹介 · Build a friendly introduction one sentence at a time." />
+      <AppHeader title="Self Introduction Practice" subtitle="自己紹介 · Build a friendly introduction one sentence at a time." backFallback="/(tabs)/practice" />
       <AppCard variant="flat" style={styles.infoCard}>
         <AppText variant="heading3">Your own words, your own pace</AppText>
         <AppText variant="bodySmall" tone={theme.secondaryText}>Fill only the details you want to share. Japanese text-to-speech can play each sentence; microphone recognition and automatic pronunciation feedback are not connected in this app yet.</AppText>

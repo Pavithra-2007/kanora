@@ -19,7 +19,7 @@ export default function GrammarIndexScreen() {
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <AppHeader title="Japanese Grammar" subtitle="文法 · Small N5 lessons with examples, practice, and saved progress." />
+      <AppHeader title="Japanese Grammar" subtitle="文法 · Small N5 lessons with examples, practice, and saved progress." backFallback="/(tabs)/practice" />
       <AppCard variant="flat" style={styles.overview}>
         <View style={styles.overviewCopy}>
           <AppText variant="caption" tone={theme.primaryDark}>JLPT N5 STARTER PATH</AppText>

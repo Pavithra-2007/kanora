@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   AnimatedEntrance,
+  AppBackButton,
   AppButton,
   AppInput,
   AppText,
@@ -50,6 +51,7 @@ export default function LoginScreen() {
   return (
     <AuthScreenShell keyboardAware contentStyle={styles.content}>
       <StatusBar style="light" />
+      <AppBackButton fallbackHref="/welcome" accessibilityLabel="Back to welcome" />
       <AnimatedEntrance style={styles.logoPlate}>
         <AuthBrandLogo maxWidth={250} />
       </AnimatedEntrance>
@@ -130,12 +132,6 @@ export default function LoginScreen() {
               </AppText>
             </Pressable>
           </Link>
-          <Link href="/welcome" asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel="Back to welcome" style={styles.backLink}>
-              <AppText variant="bodySmall" tone="#F5D4DE" style={styles.backArrow}>‹</AppText>
-              <AppText variant="bodySmall" tone="#FFF8F4">Welcome</AppText>
-            </Pressable>
-          </Link>
         </View>
       </AnimatedEntrance>
     </AuthScreenShell>
@@ -184,6 +180,4 @@ const styles = StyleSheet.create({
   footer: { width: '100%', alignItems: 'center', gap: Spacing.xxs },
   signupLink: { minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: Spacing.xs, paddingHorizontal: Spacing.sm },
   linkText: { fontWeight: '700', textDecorationLine: 'underline', letterSpacing: 1 },
-  backLink: { minHeight: 40, minWidth: 96, paddingHorizontal: Spacing.md, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: Spacing.xxs },
-  backArrow: { fontSize: 22, lineHeight: 26, fontWeight: '600' },
 });

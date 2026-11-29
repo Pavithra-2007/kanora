@@ -28,7 +28,7 @@ export default function GrammarLessonScreen() {
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => { void load(); }, [load]);
 
-  if (!item) return <ScreenContainer><AppHeader title="Grammar lesson not found" subtitle="Choose a topic from the Japanese Grammar chapter." /></ScreenContainer>;
+  if (!item) return <ScreenContainer><AppHeader title="Grammar lesson not found" subtitle="Choose a topic from the Japanese Grammar chapter." backFallback="/practice/grammar/index" /></ScreenContainer>;
   const currentLesson = item as NonNullable<typeof item>;
   const lessonIndex = grammarLessons.findIndex((lesson) => lesson.id === currentLesson.id);
   const previous = grammarLessons[lessonIndex - 1];
@@ -71,7 +71,7 @@ export default function GrammarLessonScreen() {
 
   return (
     <ScreenContainer scrollable keyboardAware contentContainerStyle={styles.content}>
-      <AppHeader title={currentLesson.title} subtitle={`Lesson ${currentLesson.order} · JLPT N5 · ${currentLesson.group}`} />
+      <AppHeader title={currentLesson.title} subtitle={`Lesson ${currentLesson.order} · JLPT N5 · ${currentLesson.group}`} backFallback="/practice/grammar/index" />
       <AppCard style={styles.introCard}>
         <AppText variant="caption" tone={theme.primaryDark}>GRAMMAR POINT</AppText>
         <AppText variant="display" tone={theme.primaryDark}>{currentLesson.point}</AppText>

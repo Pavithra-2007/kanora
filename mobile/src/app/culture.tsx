@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { AuthBrand } from '@/constants/auth-brand';
 import { BorderRadius, Spacing } from '@/constants/theme';
@@ -37,8 +37,7 @@ export default function CultureScreen() {
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <Link href="/explore" asChild><AppButton label="‹  NIHONGO" variant="ghost" size="small" /></Link>
-        <AppHeader title="Culture & daily life" subtitle="Traditions and tastes from many places and generations across Japan." />
+        <AppHeader title="Culture & daily life" subtitle="Traditions and tastes from many places and generations across Japan." backFallback="/explore" />
         <AppCard variant="flat" style={styles.note}>
           <AppText variant="bodySmall" tone={theme.text}>Explore regional traditions as a snapshot, not a rulebook: customs vary between families, places, and occasions.</AppText>
         </AppCard>
@@ -96,7 +95,6 @@ export default function CultureScreen() {
         </View>
       </AnimatedEntrance>
 
-      <Link href="/explore" asChild><AppButton label="Back to NIHONGO" variant="outline" /></Link>
     </ScreenContainer>
   );
 }

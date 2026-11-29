@@ -2,7 +2,7 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AnswerFeedback, AppButton, AppCard, AppHeader, AppText, SakuraBloom, ScreenContainer } from '@/components/common';
+import { AnswerFeedback, AppBackButton, AppButton, AppCard, AppHeader, AppText, SakuraBloom, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { Spacing } from '@/constants/theme';
 import { createKanaQuiz, isKanaScript, kanaCharts } from '@/features/kana/kana-data';
@@ -31,7 +31,7 @@ export default function KanaQuizScreen() {
     && (script === 'hiragana' || progress.hiragana.quizPassed);
 
   if (!script) {
-    return <ScreenContainer><AppHeader title="Quiz not found" subtitle="Choose a kana quiz from your learning map." /></ScreenContainer>;
+    return <ScreenContainer><AppHeader title="Quiz not found" subtitle="Choose a kana quiz from your learning map." backFallback="/(tabs)/lessons" /></ScreenContainer>;
   }
   const quizScript = script;
   if (!hasLoaded) {
@@ -40,11 +40,10 @@ export default function KanaQuizScreen() {
   if (!canTakeQuiz) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title="Quiz is locked" subtitle={script === 'katakana' && !progress.hiragana.quizPassed ? 'Complete the Hiragana learning path first.' : 'Review the chart first to unlock its quiz.'} />
+        <AppHeader title="Quiz is locked" subtitle={script === 'katakana' && !progress.hiragana.quizPassed ? 'Complete the Hiragana learning path first.' : 'Review the chart first to unlock its quiz.'} backFallback={{ pathname: '/kana/[script]', params: { script } }} />
         <Link href={{ pathname: '/kana/[script]', params: { script } }} asChild>
           <AppButton label={`Open ${kanaCharts[script].title} chart`} />
         </Link>
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Back to the kana map" variant="ghost" /></Link>
       </ScreenContainer>
     );
   }
@@ -79,6 +78,7 @@ export default function KanaQuizScreen() {
     const passed = resultPercent >= KANA_PASS_SCORE;
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
+        <AppBackButton fallbackHref={{ pathname: '/kana/[script]', params: { script } }} accessibilityLabel="Back to kana chart" />
         <AnimatedEntrance>
           <AppCard style={[styles.resultCard, { backgroundColor: passed ? theme.successSoft : theme.surface }]}>
             <AppText variant="display" tone={passed ? theme.success : theme.primaryDark}>{passed ? '🌸' : 'もう一度'}</AppText>
@@ -93,7 +93,6 @@ export default function KanaQuizScreen() {
                 : `Score ${KANA_PASS_SCORE}% or higher to unlock the next stop. Review the chart and try again.`}
             </AppText>
             <AppButton label="Try another quiz" variant="outline" onPress={retry} />
-            <Link href="/(tabs)/lessons" asChild><AppButton label="Return to the learning map" /></Link>
           </AppCard>
         </AnimatedEntrance>
       </ScreenContainer>
@@ -107,11 +106,8 @@ export default function KanaQuizScreen() {
   const selectedIsCorrect = selectedOption === currentQuestion.answerIndex;
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <AnimatedEntrance>
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Kana learning map" variant="ghost" size="small" /></Link>
-      </AnimatedEntrance>
       <AnimatedEntrance delay={45}>
-        <AppHeader title={`${scriptTitle} quiz`} subtitle="Take your time. Choose the sound for each character." />
+        <AppHeader title={`${scriptTitle} quiz`} subtitle="Take your time. Choose the sound for each character." backFallback={{ pathname: '/kana/[script]', params: { script } }} />
       </AnimatedEntrance>
 
       <View style={styles.progressArea}>

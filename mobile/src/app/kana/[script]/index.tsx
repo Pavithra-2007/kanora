@@ -26,7 +26,7 @@ export default function KanaChartScreen() {
   }, [load]);
 
   if (!validScript) {
-    return <ScreenContainer><AppHeader title="Kana chart not found" subtitle="Choose Hiragana or Katakana from your learning map." /></ScreenContainer>;
+    return <ScreenContainer><AppHeader title="Kana chart not found" subtitle="Choose Hiragana or Katakana from your learning map." backFallback="/(tabs)/lessons" /></ScreenContainer>;
   }
   const chart = kanaCharts[rawScript];
   const chartRows = [...chart.basic, ...chart.voiced, ...chart.combos];
@@ -39,8 +39,7 @@ export default function KanaChartScreen() {
   if (!unlocked) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title={`${chart.title} is locked`} subtitle="Complete the Hiragana learning path to open this chart." />
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Back to the kana map" variant="outline" /></Link>
+        <AppHeader title={`${chart.title} is locked`} subtitle="Complete the Hiragana learning path to open this chart." backFallback="/(tabs)/lessons" />
       </ScreenContainer>
     );
   }
@@ -48,10 +47,9 @@ export default function KanaChartScreen() {
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Kana learning map" variant="ghost" size="small" /></Link>
       </AnimatedEntrance>
       <AnimatedEntrance delay={45}>
-        <AppHeader title={chart.title} subtitle={`${chart.chartName} · basic sounds, voiced sounds, and combinations`} />
+        <AppHeader title={chart.title} subtitle={`${chart.chartName} · basic sounds, voiced sounds, and combinations`} backFallback="/(tabs)/lessons" />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={90}>

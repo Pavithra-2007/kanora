@@ -1,4 +1,3 @@
-import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -17,8 +16,7 @@ export default function GrammarReviewScreen() {
   const [score, setScore] = useState<number | null>(null);
 
   if (lessons.length < 3) return <ScreenContainer scrollable contentContainerStyle={styles.content}>
-    <AppHeader title="Mixed grammar review" subtitle="Complete at least three grammar lessons to unlock review." />
-    <Link href="/practice/grammar/index" asChild><AppButton label="Back to grammar lessons" variant="outline" /></Link>
+    <AppHeader title="Mixed grammar review" subtitle="Complete at least three grammar lessons to unlock review." backFallback="/practice/grammar/index" />
   </ScreenContainer>;
 
   function submit() {
@@ -32,7 +30,7 @@ export default function GrammarReviewScreen() {
   function reset() { setScore(null); setAnswers({}); }
 
   return <ScreenContainer scrollable contentContainerStyle={styles.content}>
-    <AppHeader title="Mixed grammar review" subtitle={`${lessons.length} questions from topics you’ve completed. Take your time.`} />
+    <AppHeader title="Mixed grammar review" subtitle={`${lessons.length} questions from topics you’ve completed. Take your time.`} backFallback="/practice/grammar/index" />
     <AppCard variant="flat" style={styles.info}><AppText variant="bodySmall" tone={theme.secondaryText}>Your score is saved on this device. Revisit any missed point from the lesson list.</AppText></AppCard>
     {lessons.map((item, index) => <AppCard key={item.id} style={styles.questionCard}>
       <AppText variant="caption" tone={theme.primaryDark}>QUESTION {index + 1} · {item.point}</AppText>
@@ -52,7 +50,6 @@ export default function GrammarReviewScreen() {
     </AppCard> : null}
     <View style={styles.actions}>
       {score === null ? <AppButton label="Check mixed review" disabled={lessons.some((item) => !answers[item.id])} onPress={submit} /> : <AppButton label="Try again" variant="outline" onPress={reset} />}
-      <Link href="/practice/grammar/index" asChild><AppButton label="Grammar lessons" variant="ghost" /></Link>
     </View>
   </ScreenContainer>;
 }

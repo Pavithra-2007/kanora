@@ -1,9 +1,9 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AppBackButton, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import {
   createMicroLessonQuiz,
@@ -46,8 +46,7 @@ export default function KanaMicroLessonScreen() {
   if (!unit) {
     return (
       <ScreenContainer>
-        <AppHeader title="Lesson not found" subtitle="Choose a Hiragana unit from your learning path." />
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Back to learning path" /></Link>
+        <AppHeader title="Lesson not found" subtitle="Choose a Hiragana unit from your learning path." backFallback="/(tabs)/lessons" />
       </ScreenContainer>
     );
   }
@@ -65,8 +64,7 @@ export default function KanaMicroLessonScreen() {
   if (!unlocked) {
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title="This unit is locked" subtitle={activeUnit.script === 'katakana' && !progress.hiragana.quizPassed ? 'Complete the Hiragana path to open Katakana units.' : `Pass the previous ${activeUnit.script === 'hiragana' ? 'Hiragana' : 'Katakana'} quiz to continue.`} />
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Return to learning path" /></Link>
+        <AppHeader title="This unit is locked" subtitle={activeUnit.script === 'katakana' && !progress.hiragana.quizPassed ? 'Complete the Hiragana path to open Katakana units.' : `Pass the previous ${activeUnit.script === 'hiragana' ? 'Hiragana' : 'Katakana'} quiz to continue.`} backFallback="/(tabs)/lessons" />
       </ScreenContainer>
     );
   }
@@ -122,6 +120,7 @@ export default function KanaMicroLessonScreen() {
     const passed = result.score >= 80;
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
+        <AppBackButton fallbackHref={{ pathname: '/kana/[script]', params: { script: unit.script } }} accessibilityLabel="Back to kana chart" />
         <AnimatedEntrance>
           <AppCard style={[styles.resultCard, { backgroundColor: passed ? theme.successSoft : theme.surface }]}>
             <AppText variant="display" tone={passed ? theme.success : theme.primaryDark}>{passed ? '🌸' : 'もう一度'}</AppText>
@@ -152,7 +151,6 @@ export default function KanaMicroLessonScreen() {
           ) : (
             <AppButton label="Retry this quiz" onPress={beginQuiz} />
           )}
-          <Link href="/(tabs)/lessons" asChild><AppButton label="Back to learning path" variant="outline" /></Link>
         </View>
       </ScreenContainer>
     );
@@ -162,8 +160,7 @@ export default function KanaMicroLessonScreen() {
     const selectedIsCorrect = selected === currentQuestion.answer;
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <Link href="/(tabs)/lessons" asChild><AppButton label="Learning path" variant="ghost" size="small" /></Link>
-        <AppHeader title={`Unit ${unit.order} quiz`} subtitle="Five quick questions · pass with 4 correct answers." />
+        <AppHeader title={`Unit ${unit.order} quiz`} subtitle="Five quick questions · pass with 4 correct answers." backFallback={{ pathname: '/kana/[script]', params: { script: unit.script } }} />
         <View style={styles.progressArea}>
           <View style={[styles.progressTrack, { backgroundColor: theme.surfaceSecondary }]}>
             <View style={[styles.progressFill, { backgroundColor: theme.primary, width: `${((questionIndex + (selected ? 1 : 0)) / questions.length) * 100}%` }]} />
@@ -224,9 +221,8 @@ export default function KanaMicroLessonScreen() {
   const passedCount = scriptLessons.filter((lesson) => progress[activeUnit.script].unitProgress[lesson.id]?.completed).length;
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <Link href="/(tabs)/lessons" asChild><AppButton label="Learning path" variant="ghost" size="small" /></Link>
       <AnimatedEntrance>
-        <AppHeader title={`Unit ${unit.order} of ${totalUnits}`} subtitle={`${unit.title} · ${unit.characters.length} ${unit.characters.length === 1 ? 'character' : 'characters'}`} />
+        <AppHeader title={`Unit ${unit.order} of ${totalUnits}`} subtitle={`${unit.title} · ${unit.characters.length} ${unit.characters.length === 1 ? 'character' : 'characters'}`} backFallback={{ pathname: '/kana/[script]', params: { script: unit.script } }} />
       </AnimatedEntrance>
       <View style={styles.progressArea}>
         <View style={[styles.progressTrack, { backgroundColor: theme.surfaceSecondary }]}>

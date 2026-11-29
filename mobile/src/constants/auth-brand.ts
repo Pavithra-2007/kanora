@@ -4,6 +4,7 @@ import { themes } from '../theme/colors';
 export const AuthBrand = {
   blossomPink: themes.light.primary,
   blossomSoft: themes.light.primarySoft,
+  cherry: themes.light.cherry,
   peachCoral: themes.light.secondary,
   peachSoft: themes.light.peachSoft,
   sageGreen: themes.light.sage,

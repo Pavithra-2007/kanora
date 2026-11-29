@@ -1,7 +1,7 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AnimatedEntrance, AppButton, AppCard, AppText, ScreenContainer } from '@/components/common';
+import { AnimatedEntrance, AppBackButton, AppCard, AppText, ScreenContainer } from '@/components/common';
 import { AuthBrand } from '@/constants/auth-brand';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { japaneseFoods } from '@/features/culture/food-data';
@@ -16,14 +16,14 @@ export default function FoodDetailScreen() {
     return <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AppText variant="heading2">Dish not found</AppText>
       <AppText variant="bodySmall" tone={theme.secondaryText}>Choose a dish from the NIHONGO food guide.</AppText>
-      <Link href="/culture" asChild><AppButton label="Back to food & culture" variant="outline" /></Link>
+      <AppBackButton fallbackHref="/culture" accessibilityLabel="Back to food and culture" />
     </ScreenContainer>;
   }
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <Link href="/culture" asChild><AppButton label="‹  Food & culture" variant="ghost" size="small" /></Link>
+        <AppBackButton fallbackHref="/culture" accessibilityLabel="Back to food and culture" />
         <View style={[styles.art, { backgroundColor: food.color }]}>
           <View style={[styles.plate, { backgroundColor: theme.surface, borderColor: theme.surfaceSecondary }]}>
             <AppText variant="display" accessibilityLabel={`${food.name} illustration`} style={styles.glyph}>{food.glyph}</AppText>
@@ -61,7 +61,6 @@ export default function FoodDetailScreen() {
       </AnimatedEntrance>
 
       <AppText variant="caption" tone={theme.secondaryText} style={styles.safetyNote}>Ask an adult to help with hot pans, boiling water, sharp tools, and frying. Follow local food-safety guidance.</AppText>
-      <Link href="/culture" asChild><AppButton label="Back to all dishes and traditions" variant="outline" /></Link>
     </ScreenContainer>
   );
 }

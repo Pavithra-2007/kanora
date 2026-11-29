@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   AnimatedEntrance,
+  AppBackButton,
   AppButton,
   AppInput,
   AppText,
@@ -62,6 +63,7 @@ export default function RegisterScreen() {
   return (
     <AuthScreenShell keyboardAware contentStyle={styles.content}>
       <StatusBar style="light" />
+      <AppBackButton fallbackHref="/welcome" accessibilityLabel="Back to welcome" />
       <AnimatedEntrance style={styles.logoPlate}>
         <AuthBrandLogo maxWidth={230} />
       </AnimatedEntrance>
@@ -176,9 +178,6 @@ export default function RegisterScreen() {
               </AppText>
             </Pressable>
           </Link>
-          <Link href="/welcome" asChild>
-            <AppButton label="Back to welcome" variant="ghost" size="small" style={styles.backButton} />
-          </Link>
         </View>
       </AnimatedEntrance>
     </AuthScreenShell>
@@ -234,5 +233,4 @@ const styles = StyleSheet.create({
   },
   inlineLink: { minHeight: 44, minWidth: 64, paddingHorizontal: Spacing.sm, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontWeight: '700', textDecorationLine: 'underline', letterSpacing: 1 },
-  backButton: { minHeight: 40 },
 });

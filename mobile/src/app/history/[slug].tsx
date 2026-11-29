@@ -1,7 +1,7 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AnimatedEntrance, AppButton, AppCard, AppText, ScreenContainer } from '@/components/common';
+import { AnimatedEntrance, AppBackButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { AuthBrand } from '@/constants/auth-brand';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { historyPeriods } from '@/features/history/history-data';
@@ -15,9 +15,7 @@ export default function HistoryPeriodScreen() {
 
   if (!period) {
     return <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <AppText variant="heading2">This chapter is unavailable</AppText>
-      <AppText variant="bodySmall" tone={theme.secondaryText}>Choose an era from the NIHONGO history timeline.</AppText>
-      <Link href="/explore" asChild><AppButton label="Back to the timeline" variant="outline" /></Link>
+      <AppHeader title="This chapter is unavailable" subtitle="Choose an era from the NIHONGO history timeline." backFallback="/explore" />
     </ScreenContainer>;
   }
 
@@ -26,7 +24,7 @@ export default function HistoryPeriodScreen() {
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <Link href="/explore" asChild><AppButton label="‹  NIHONGO timeline" variant="ghost" size="small" /></Link>
+        <AppBackButton fallbackHref="/explore" accessibilityLabel="Back to the NIHONGO timeline" />
         <View style={[styles.hero, { backgroundColor: theme.primarySoft }]}>
           <View style={[styles.orbit, { backgroundColor: theme.surface }]} />
           <AppText variant="display" tone={AuthBrand.forestGreen} style={styles.heroArt} accessibilityLabel={`${period.name} period illustration`}>{period.art}</AppText>
@@ -64,7 +62,6 @@ export default function HistoryPeriodScreen() {
         {previous ? <HistoryNeighbor period={previous} direction="← Previous chapter" /> : <View style={styles.navPlaceholder} />}
         {next ? <HistoryNeighbor period={next} direction="Next chapter →" /> : <Link href="/culture" asChild><Pressable style={[styles.neighborCard, { backgroundColor: theme.surface, borderColor: theme.border }]}><AppText variant="caption" tone={theme.secondaryText}>CONTINUE EXPLORING</AppText><AppText variant="subheading" tone={AuthBrand.forestGreen}>Culture & food →</AppText></Pressable></Link>}
       </View>
-      <Link href="/explore" asChild><AppButton label="Return to the full timeline" variant="outline" /></Link>
     </ScreenContainer>
   );
 }
