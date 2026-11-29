@@ -56,10 +56,10 @@ export default function LoginScreen() {
 
       <AnimatedEntrance delay={70}>
         <View style={styles.heading}>
-          <AppText variant="heading1" tone="#FFF8F4" style={styles.title}>
+          <AppText variant="heading2" tone="#FFF8F4" style={styles.title}>
             Welcome Back!
           </AppText>
-          <AppText variant="bodyMedium" tone="#F5E8E8">
+          <AppText variant="bodySmall" tone="#F5E8E8" style={styles.subtitle}>
             Continue your Japanese learning journey.
           </AppText>
         </View>
@@ -109,7 +109,9 @@ export default function LoginScreen() {
 
           <AppButton
             label="LOGIN"
+            loadingLabel="Logging in…"
             labelColor={AuthBrand.forestGreen}
+            accessibilityLabel={mutation.isPending ? 'Logging in' : 'Login'}
             onPress={submit}
             loading={mutation.isPending}
             disabled={mutation.isPending}
@@ -120,18 +122,19 @@ export default function LoginScreen() {
 
       <AnimatedEntrance delay={190}>
         <View style={styles.footer}>
-          <AppText variant="bodySmall" tone="#FFF8F4" style={styles.accountPrompt}>
-            Don’t have an account?
-          </AppText>
           <Link href="/register" asChild>
-            <Pressable accessibilityRole="link" style={styles.inlineLink}>
+            <Pressable accessibilityRole="link" accessibilityLabel="Sign up for a KANORA account" style={styles.signupLink}>
+              <AppText variant="bodySmall" tone="#FFF8F4">Don&apos;t have an account?</AppText>
               <AppText variant="bodySmall" tone="#F5D4DE" style={styles.linkText}>
                 SIGN UP
               </AppText>
             </Pressable>
           </Link>
           <Link href="/welcome" asChild>
-            <AppButton label="Back to welcome" variant="ghost" size="small" style={styles.backButton} />
+            <Pressable accessibilityRole="link" accessibilityLabel="Back to welcome" style={styles.backLink}>
+              <AppText variant="bodySmall" tone="#F5D4DE" style={styles.backArrow}>‹</AppText>
+              <AppText variant="bodySmall" tone="#FFF8F4">Welcome</AppText>
+            </Pressable>
           </Link>
         </View>
       </AnimatedEntrance>
@@ -144,6 +147,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
+    maxWidth: 520,
+    alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
@@ -151,7 +156,8 @@ const styles = StyleSheet.create({
   },
   logoPlate: { width: '66%', maxWidth: 250, alignSelf: 'center', borderRadius: 16, overflow: 'hidden', backgroundColor: 'rgba(255, 248, 241, 0.94)', paddingHorizontal: 8 },
   heading: { gap: Spacing.xs, alignItems: 'center' },
-  title: { lineHeight: 38, textAlign: 'center' },
+  title: { lineHeight: 34, textAlign: 'center' },
+  subtitle: { textAlign: 'center' },
   formCard: {
     width: '100%',
     gap: Spacing.md,
@@ -176,14 +182,8 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
   },
   footer: { width: '100%', alignItems: 'center', gap: Spacing.xxs },
-  accountPrompt: {
-    width: '100%',
-    flexShrink: 1,
-    textAlign: 'center',
-    minHeight: 44,
-    textAlignVertical: 'center',
-  },
-  inlineLink: { minHeight: 44, minWidth: 64, paddingHorizontal: Spacing.sm, justifyContent: 'center', alignItems: 'center' },
+  signupLink: { minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: Spacing.xs, paddingHorizontal: Spacing.sm },
   linkText: { fontWeight: '700', textDecorationLine: 'underline', letterSpacing: 1 },
-  backButton: { minHeight: 40 },
+  backLink: { minHeight: 40, minWidth: 96, paddingHorizontal: Spacing.md, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: Spacing.xxs },
+  backArrow: { fontSize: 22, lineHeight: 26, fontWeight: '600' },
 });

@@ -4,6 +4,7 @@ import {
   Animated,
   Pressable,
   StyleSheet,
+  View,
   type PressableProps,
   type PressableStateCallbackType,
   type ColorValue,
@@ -24,6 +25,8 @@ export type AppButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /** Optional visible loading copy for actions that need more context than a spinner. */
+  loadingLabel?: string;
   /** Optional text and loading-indicator color override for accessible custom button palettes. */
   labelColor?: ColorValue;
   style?: StyleProp<ViewStyle>;
@@ -34,6 +37,7 @@ export function AppButton({
   variant = 'primary',
   size = 'regular',
   loading = false,
+  loadingLabel,
   labelColor,
   disabled = false,
   style,
@@ -88,7 +92,7 @@ export function AppButton({
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityLabel={accessibilityLabel ?? (loading && loadingLabel ? loadingLabel : label)}
         accessibilityState={{ disabled: isDisabled, busy: loading }}
         disabled={isDisabled}
         onPressIn={(event) => {
@@ -102,7 +106,12 @@ export function AppButton({
         style={pressableStyle}
         {...props}>
         {loading ? (
-          <ActivityIndicator color={labelColor ?? (variant === 'primary' ? theme.onPrimary : theme.primary)} />
+          loadingLabel ? (
+            <View style={styles.loadingContent}>
+              <ActivityIndicator size="small" color={labelColor ?? (variant === 'primary' ? theme.onPrimary : theme.primary)} />
+              <AppText variant="caption" tone={labelColor ?? buttonTextColor(theme)[variant]}>{loadingLabel}</AppText>
+            </View>
+          ) : <ActivityIndicator color={labelColor ?? (variant === 'primary' ? theme.onPrimary : theme.primary)} />
         ) : (
           <AppText variant="button" tone={labelColor ?? buttonTextColor(theme)[variant]}>
             {label}
@@ -131,4 +140,5 @@ const styles = StyleSheet.create({
   small: { minHeight: 48, paddingHorizontal: Spacing.md },
   pressed: { opacity: 0.88 },
   disabled: { opacity: 0.5 },
+  loadingContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs },
 });
