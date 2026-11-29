@@ -1,15 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   AnimatedEntrance,
   AppButton,
-  AppCard,
   AppInput,
   AppText,
-  ScreenContainer,
+  AuthGlassPanel,
+  AuthScreenShell,
 } from '@/components/common';
 import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
 import { PasswordVisibilityInput } from '@/components/common/PasswordVisibilityInput';
@@ -59,30 +60,28 @@ export default function RegisterScreen() {
   }
 
   return (
-    <ScreenContainer
-      scrollable
-      keyboardAware
-      style={styles.screen}
-      contentContainerStyle={styles.content}>
-      <AnimatedEntrance>
-        <AuthBrandLogo />
+    <AuthScreenShell keyboardAware contentStyle={styles.content}>
+      <StatusBar style="light" />
+      <AnimatedEntrance style={styles.logoPlate}>
+        <AuthBrandLogo maxWidth={230} />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={70}>
         <View style={styles.heading}>
-          <AppText variant="heading1" tone={AuthBrand.forestGreen} style={styles.title}>
-            Create Your Account
+          <AppText variant="heading1" tone="#FFF8F4" style={styles.title}>
+            Sign up
           </AppText>
-          <AppText variant="bodyMedium" tone={AuthBrand.muted}>
-            Start your Japanese learning journey with KANORA.
+          <AppText variant="bodyMedium" tone="#F5E8E8" style={styles.subtitle}>
+            Start your Japanese learning journey.
           </AppText>
         </View>
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={130}>
-        <AppCard style={styles.formCard}>
+        <AuthGlassPanel style={styles.formCard}>
           <AppInput
             label="Full name"
+            labelColor="#FFF8F4"
             value={name}
             onChangeText={setName}
             placeholder="Your full name"
@@ -96,6 +95,7 @@ export default function RegisterScreen() {
 
           <AppInput
             label="Email address"
+            labelColor="#FFF8F4"
             value={email}
             onChangeText={setEmail}
             placeholder="you@example.com"
@@ -112,6 +112,7 @@ export default function RegisterScreen() {
           <View style={styles.passwordField}>
             <PasswordVisibilityInput
               label="Password"
+              labelColor="#FFF8F4"
               value={password}
               onChangeText={setPassword}
               placeholder="Create a password"
@@ -123,13 +124,14 @@ export default function RegisterScreen() {
               error={passwordError}
               containerStyle={styles.inputContainer}
             />
-            <AppText variant="caption" tone={AuthBrand.muted} style={styles.helperText}>
+            <AppText variant="caption" tone="#F5E8E8" style={styles.helperText}>
               Use at least 8 characters.
             </AppText>
           </View>
 
           <PasswordVisibilityInput
             label="Confirm password"
+            labelColor="#FFF8F4"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             placeholder="Enter your password again"
@@ -152,25 +154,25 @@ export default function RegisterScreen() {
           ) : null}
 
           <AppButton
-            label="CREATE ACCOUNT"
+            label="SIGN UP"
             labelColor={AuthBrand.forestGreen}
             onPress={submit}
             loading={mutation.isPending}
             disabled={mutation.isPending}
             style={styles.primaryButton}
           />
-        </AppCard>
+        </AuthGlassPanel>
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={190}>
         <View style={styles.footer}>
-          <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.accountPrompt}>
-            Already have an account?
+          <AppText variant="bodySmall" tone="#FFF8F4" style={styles.accountPrompt}>
+            Have an account?
           </AppText>
           <Link href="/login" asChild>
             <Pressable accessibilityRole="link" style={styles.inlineLink}>
-              <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.linkText}>
-                Login
+              <AppText variant="bodySmall" tone="#F5D4DE" style={styles.linkText}>
+                LOGIN
               </AppText>
             </Pressable>
           </Link>
@@ -179,12 +181,11 @@ export default function RegisterScreen() {
           </Link>
         </View>
       </AnimatedEntrance>
-    </ScreenContainer>
+    </AuthScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: AuthBrand.softCream },
   content: {
     flexGrow: 1,
     justifyContent: 'flex-start',
@@ -194,15 +195,17 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.lg,
     gap: Spacing.md,
   },
-  heading: { gap: Spacing.xs },
-  title: { lineHeight: 38 },
+  logoPlate: { width: '60%', maxWidth: 230, alignSelf: 'center', borderRadius: 16, overflow: 'hidden', backgroundColor: 'rgba(255, 248, 241, 0.94)', paddingHorizontal: 8 },
+  heading: { gap: Spacing.xs, alignItems: 'center' },
+  title: { lineHeight: 38, textAlign: 'center' },
+  subtitle: { textAlign: 'center' },
   formCard: {
     width: '100%',
     gap: Spacing.md,
     padding: Spacing.lg,
     borderRadius: BorderRadius.lg,
-    backgroundColor: AuthBrand.surface,
-    borderColor: AuthBrand.border,
+    backgroundColor: 'rgba(13, 22, 29, 0.80)',
+    borderColor: 'rgba(255,255,255,0.24)',
   },
   inputContainer: { width: '100%' },
   passwordField: { gap: Spacing.xxs },
@@ -230,6 +233,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   inlineLink: { minHeight: 44, minWidth: 64, paddingHorizontal: Spacing.sm, justifyContent: 'center', alignItems: 'center' },
-  linkText: { fontWeight: '700', textDecorationLine: 'underline' },
+  linkText: { fontWeight: '700', textDecorationLine: 'underline', letterSpacing: 1 },
   backButton: { minHeight: 40 },
 });

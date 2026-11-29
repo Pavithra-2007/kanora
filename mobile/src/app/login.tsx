@@ -1,15 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   AnimatedEntrance,
   AppButton,
-  AppCard,
   AppInput,
   AppText,
-  ScreenContainer,
+  AuthGlassPanel,
+  AuthScreenShell,
 } from '@/components/common';
 import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
 import { PasswordVisibilityInput } from '@/components/common/PasswordVisibilityInput';
@@ -47,30 +48,28 @@ export default function LoginScreen() {
   }
 
   return (
-    <ScreenContainer
-      scrollable
-      keyboardAware
-      style={styles.screen}
-      contentContainerStyle={styles.content}>
-      <AnimatedEntrance>
-        <AuthBrandLogo />
+    <AuthScreenShell keyboardAware contentStyle={styles.content}>
+      <StatusBar style="light" />
+      <AnimatedEntrance style={styles.logoPlate}>
+        <AuthBrandLogo maxWidth={250} />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={70}>
         <View style={styles.heading}>
-          <AppText variant="heading1" tone={AuthBrand.forestGreen} style={styles.title}>
+          <AppText variant="heading1" tone="#FFF8F4" style={styles.title}>
             Welcome Back!
           </AppText>
-          <AppText variant="bodyMedium" tone={AuthBrand.muted}>
+          <AppText variant="bodyMedium" tone="#F5E8E8">
             Continue your Japanese learning journey.
           </AppText>
         </View>
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={130}>
-        <AppCard style={styles.formCard}>
+        <AuthGlassPanel style={styles.formCard}>
           <AppInput
             label="Email address"
+            labelColor="#FFF8F4"
             value={email}
             onChangeText={setEmail}
             placeholder="you@example.com"
@@ -86,6 +85,7 @@ export default function LoginScreen() {
 
           <PasswordVisibilityInput
             label="Password"
+            labelColor="#FFF8F4"
             value={password}
             onChangeText={setPassword}
             placeholder="Enter your password"
@@ -115,18 +115,18 @@ export default function LoginScreen() {
             disabled={mutation.isPending}
             style={styles.primaryButton}
           />
-        </AppCard>
+        </AuthGlassPanel>
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={190}>
         <View style={styles.footer}>
-          <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.accountPrompt}>
+          <AppText variant="bodySmall" tone="#FFF8F4" style={styles.accountPrompt}>
             Don’t have an account?
           </AppText>
           <Link href="/register" asChild>
             <Pressable accessibilityRole="link" style={styles.inlineLink}>
-              <AppText variant="bodySmall" tone={AuthBrand.forestGreen} style={styles.linkText}>
-                Create Account
+              <AppText variant="bodySmall" tone="#F5D4DE" style={styles.linkText}>
+                SIGN UP
               </AppText>
             </Pressable>
           </Link>
@@ -135,12 +135,11 @@ export default function LoginScreen() {
           </Link>
         </View>
       </AnimatedEntrance>
-    </ScreenContainer>
+    </AuthScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: AuthBrand.softCream },
   content: {
     flexGrow: 1,
     justifyContent: 'flex-start',
@@ -150,15 +149,16 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.lg,
     gap: Spacing.md,
   },
-  heading: { gap: Spacing.xs },
-  title: { lineHeight: 38 },
+  logoPlate: { width: '66%', maxWidth: 250, alignSelf: 'center', borderRadius: 16, overflow: 'hidden', backgroundColor: 'rgba(255, 248, 241, 0.94)', paddingHorizontal: 8 },
+  heading: { gap: Spacing.xs, alignItems: 'center' },
+  title: { lineHeight: 38, textAlign: 'center' },
   formCard: {
     width: '100%',
     gap: Spacing.md,
     padding: Spacing.lg,
     borderRadius: BorderRadius.lg,
-    backgroundColor: AuthBrand.surface,
-    borderColor: AuthBrand.border,
+    backgroundColor: 'rgba(13, 22, 29, 0.80)',
+    borderColor: 'rgba(255,255,255,0.24)',
   },
   inputContainer: { width: '100%' },
   errorBox: {
@@ -184,6 +184,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   inlineLink: { minHeight: 44, minWidth: 64, paddingHorizontal: Spacing.sm, justifyContent: 'center', alignItems: 'center' },
-  linkText: { fontWeight: '700', textDecorationLine: 'underline' },
+  linkText: { fontWeight: '700', textDecorationLine: 'underline', letterSpacing: 1 },
   backButton: { minHeight: 40 },
 });

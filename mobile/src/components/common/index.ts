@@ -2,6 +2,8 @@ export { AppButton, type AppButtonProps } from './AppButton';
 export { AppDivider } from './AppDivider';
 export { AppHeader, type AppHeaderProps } from './AppHeader';
 export { AuthBrandLogo } from './AuthBrandLogo';
+export { AuthGlassPanel } from './AuthAtmosphere';
+export { AuthScreenShell } from './AuthScreenShell';
 export { AppIcon, type AppIconProps } from './AppIcon';
 export { AppCard, type AppCardProps } from './AppCard';
 export { AppInput, type AppInputProps } from './AppInput';

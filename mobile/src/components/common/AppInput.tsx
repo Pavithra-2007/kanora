@@ -18,6 +18,7 @@ export type AppInputProps = TextInputProps & {
   error?: string;
   rightAdornment?: ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  labelColor?: string;
 };
 
 export function AppInput({
@@ -25,6 +26,7 @@ export function AppInput({
   error,
   rightAdornment,
   containerStyle,
+  labelColor,
   style,
   onFocus,
   onBlur,
@@ -37,7 +39,7 @@ export function AppInput({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      <AppText variant="bodySmall" style={[styles.label, { color: theme.text }]}>{label}</AppText>
+      <AppText variant="bodySmall" style={[styles.label, { color: labelColor ?? theme.text }]}>{label}</AppText>
       <View style={styles.inputRow}>
         <TextInput
           {...props}
