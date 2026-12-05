@@ -1,51 +1,97 @@
-# KANORA – Japanese Learning Application
+# KANORA
 
-KANORA is a Japanese language learning application designed to help beginners learn Japanese through interactive lessons, vocabulary practice, writing exercises, quizzes, and AI-powered conversations.
+**A Japanese Language Learning Platform**
 
-## Features
+KANORA is a cross-platform Japanese language learning application designed to provide structured language education through interactive lessons, assessments, cultural resources, and AI-assisted learning.
 
-- User registration and login.
-- Japanese language lessons for JLPT N5 beginners.
-- Hiragana and Katakana learning.
-- Vocabulary and grammar practice.
-- Interactive quizzes and MCQ exercises.
-- Fill-in-the-blank exercises.
-- Japanese writing practice with hints and answer explanations.
-- Vocabulary flashcards with meanings and examples.
-- Practice progress and accuracy tracking.
-- XP points and daily streak tracking.
-- Sakura – AI-powered Japanese learning assistant.
-- Voice-based Japanese conversations.
-- Japanese speech recognition and text-to-speech.
-- Practice session summaries and retry options.
-- User-friendly interface with Japanese-inspired design.
+The project is being developed with a modular architecture that separates the web application, mobile application, and backend services.
 
-## Technologies Used
+## Overview
 
-- **Frontend:** Flutter, Dart
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB
-- **AI Integration:** Gemini API (server-side)
-- **Voice Features:** speech_to_text, flutter_tts
+KANORA aims to provide a unified learning experience covering:
+
+- Japanese writing systems — Hiragana, Katakana, and introductory Kanji.
+- Grammar and vocabulary learning.
+- JLPT N5-oriented learning content.
+- Interactive exercises and assessments.
+- Japanese culture and contextual learning resources.
+- AI-assisted learning support through Sakura.
+- Learning progress and performance tracking.
+
+## Architecture
+
+The repository follows a monorepo structure with independently maintained applications and shared resources.
+
+```text
+kanora/
+├── apps/
+│   ├── web/              # Web application
+│   ├── mobile/           # Android and iOS application
+│   └── backend/          # Backend API services
+│
+├── packages/
+│   └── shared/           # Shared types and utilities
+│
+├── docs/                 # Technical documentation
+│
+├── package.json          # Workspace configuration
+├── README.md
+└── .gitignore
+```
+
+*The repository is currently undergoing restructuring to establish this architecture.*
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Web | Next.js, React, TypeScript |
+| Mobile | React Native, Expo, TypeScript |
+| Backend | Node.js, Express.js, TypeScript |
+| Database | MongoDB |
+| Version Control | Git, GitHub |
+
+## Core Modules
+
+| Module | Description |
+|---|---|
+| Learning | Japanese characters, vocabulary, and grammar |
+| Practice | Interactive exercises and assessments |
+| Explore | Japanese culture, traditions, and learning resources |
+| Sakura | AI-assisted Japanese learning support |
+| Progress | Learning statistics and performance tracking |
+
+## Development Principles
+
+- Separation of concerns across application layers.
+- Reusable, platform-independent business logic.
+- Centralized backend API services.
+- Secure handling of application credentials.
+- Consistent TypeScript contracts across applications.
+- Maintainable and scalable project structure.
+
+## Development Status
+
+**Status:** In Development
+
+The project is currently undergoing repository restructuring and architectural improvements. Features and integrations are being implemented incrementally.
 
 ## Getting Started
 
-1. Install Flutter SDK.
-2. Run `flutter pub get`.
-3. Configure the backend environment.
-4. Start the backend server.
-5. Configure the appropriate API base URL.
-6. Run `flutter run`.
+Setup instructions for individual applications will be documented after the monorepo restructuring is completed.
+
+Refer to the respective application directories for application-specific configuration and development instructions.
 
 ## Security
 
-- API keys and credentials are stored securely outside the source code.
-- Database credentials and private configuration are not included in the repository.
-- Production secrets must be configured through secure environment variables.
+- API credentials must be maintained in environment variables.
+- Sensitive keys must not be committed to version control.
+- Client applications must communicate with protected backend services for privileged operations.
 
-## Project Documentation
+## License
 
-- `docs/PRODUCTION_CHECKLIST.md`
-- `docs/DEPLOYMENT.md`
-- `android_release/README.md`
-- `.env.example`
+All rights reserved unless otherwise specified. Licensing details will be defined separately.
+
+---
+
+**KANORA** | Japanese Language Learning Platform
