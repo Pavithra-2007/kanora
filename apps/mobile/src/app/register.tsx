@@ -11,64 +11,89 @@ import {
   AppInput,
   AppText,
   AuthGlassPanel,
+  AuthPageHeader,
   AuthScreenShell,
 } from '@/components/common';
-import { AuthBrandLogo } from '@/components/common/AuthBrandLogo';
 import { PasswordVisibilityInput } from '@/components/common/PasswordVisibilityInput';
 import { AuthBrand } from '@/constants/auth-brand';
 import { BorderRadius, Spacing } from '@/constants/theme';
-import { getAuthErrorMessage, loginAccount } from '@/services/auth-api';
+import { getAuthErrorMessage, registerAccount } from '@/services/auth-api';
 import { useAuthStore } from '@/store/auth-store';
 
-export default function LoginScreen() {
+export default function RegisterScreen() {
   const setAuthenticatedUser = useAuthStore((state) => state.setAuthenticatedUser);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: loginAccount,
+    mutationFn: registerAccount,
     onSuccess: (user) => {
       setAuthenticatedUser(user);
       router.replace('/home');
     },
   });
 
+  const cleanName = name.trim();
   const cleanEmail = email.trim();
+  const nameError = submitted && cleanName.length < 2 ? 'Enter your name (at least 2 characters).' : undefined;
   const emailError = submitted && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
     ? 'Enter a valid email address.'
     : undefined;
-  const passwordError = submitted && password.length === 0 ? 'Enter your password.' : undefined;
+  const passwordError = submitted && password.length < 8 ? 'Use at least 8 characters.' : undefined;
+  const confirmError = submitted && password !== confirmPassword ? 'Passwords do not match.' : undefined;
 
   function submit() {
     if (mutation.isPending) return;
     setSubmitted(true);
     mutation.reset();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || password.length === 0) return;
-    mutation.mutate({ email: cleanEmail.toLowerCase(), password });
+    if (
+      cleanName.length < 2
+      || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+      || password.length < 8
+      || password !== confirmPassword
+    ) {
+      return;
+    }
+    mutation.mutate({ name: cleanName, email: cleanEmail.toLowerCase(), password });
   }
 
   return (
     <AuthScreenShell keyboardAware contentStyle={styles.content}>
       <StatusBar style="light" />
-      <AppBackButton fallbackHref="/welcome" accessibilityLabel="Back to welcome" />
-      <AnimatedEntrance style={styles.logoPlate}>
-        <AuthBrandLogo maxWidth={250} />
-      </AnimatedEntrance>
+      <AuthPageHeader>
+        <AppBackButton fallbackHref="/welcome" accessibilityLabel="Back to welcome" />
+      </AuthPageHeader>
 
       <AnimatedEntrance delay={70}>
         <View style={styles.heading}>
-          <AppText variant="heading2" tone="#FFF8F4" style={styles.title}>
-            Welcome Back!
+          <AppText variant="heading1" tone="#FFF8F4" style={styles.title}>
+            Sign up
           </AppText>
-          <AppText variant="bodySmall" tone="#F5E8E8" style={styles.subtitle}>
-            Continue your Japanese learning journey.
+          <AppText variant="bodyMedium" tone="#F5E8E8" style={styles.subtitle}>
+            Start your Japanese learning journey.
           </AppText>
         </View>
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={130}>
         <AuthGlassPanel style={styles.formCard}>
+          <AppInput
+            label="Full name"
+            labelColor="#FFF8F4"
+            value={name}
+            onChangeText={setName}
+            placeholder="Your full name"
+            autoCapitalize="words"
+            autoComplete="name"
+            textContentType="name"
+            returnKeyType="next"
+            error={nameError}
+            containerStyle={styles.inputContainer}
+          />
+
           <AppInput
             label="Email address"
             labelColor="#FFF8F4"
@@ -85,19 +110,39 @@ export default function LoginScreen() {
             containerStyle={styles.inputContainer}
           />
 
+          <View style={styles.passwordField}>
+            <PasswordVisibilityInput
+              label="Password"
+              labelColor="#FFF8F4"
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Create a password"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              returnKeyType="next"
+              error={passwordError}
+              containerStyle={styles.inputContainer}
+            />
+            <AppText variant="caption" tone="#F5E8E8" style={styles.helperText}>
+              Use at least 8 characters.
+            </AppText>
+          </View>
+
           <PasswordVisibilityInput
-            label="Password"
+            label="Confirm password"
             labelColor="#FFF8F4"
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Enter your password"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            placeholder="Enter your password again"
             autoCapitalize="none"
             autoCorrect={false}
-            autoComplete="current-password"
-            textContentType="password"
+            autoComplete="new-password"
+            textContentType="newPassword"
             returnKeyType="done"
             onSubmitEditing={submit}
-            error={passwordError}
+            error={confirmError}
             containerStyle={styles.inputContainer}
           />
 
@@ -110,10 +155,8 @@ export default function LoginScreen() {
           ) : null}
 
           <AppButton
-            label="LOGIN"
-            loadingLabel="Logging in…"
+            label="SIGN UP"
             labelColor={AuthBrand.forestGreen}
-            accessibilityLabel={mutation.isPending ? 'Logging in' : 'Login'}
             onPress={submit}
             loading={mutation.isPending}
             disabled={mutation.isPending}
@@ -124,11 +167,13 @@ export default function LoginScreen() {
 
       <AnimatedEntrance delay={190}>
         <View style={styles.footer}>
-          <Link href="/register" asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel="Sign up for a KANORA account" style={styles.signupLink}>
-              <AppText variant="bodySmall" tone="#FFF8F4">Don&apos;t have an account?</AppText>
+          <AppText variant="bodySmall" tone="#FFF8F4" style={styles.accountPrompt}>
+            Have an account?
+          </AppText>
+          <Link href="/login" asChild>
+            <Pressable accessibilityRole="link" style={styles.inlineLink}>
               <AppText variant="bodySmall" tone="#F5D4DE" style={styles.linkText}>
-                SIGN UP
+                LOGIN
               </AppText>
             </Pressable>
           </Link>
@@ -143,6 +188,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
+    width: '100%',
     maxWidth: 520,
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
@@ -150,9 +196,8 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.lg,
     gap: Spacing.md,
   },
-  logoPlate: { width: '66%', maxWidth: 250, alignSelf: 'center', borderRadius: 16, overflow: 'hidden', backgroundColor: 'rgba(255, 248, 241, 0.94)', paddingHorizontal: 8 },
   heading: { gap: Spacing.xs, alignItems: 'center' },
-  title: { lineHeight: 34, textAlign: 'center' },
+  title: { lineHeight: 38, textAlign: 'center' },
   subtitle: { textAlign: 'center' },
   formCard: {
     width: '100%',
@@ -163,6 +208,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.24)',
   },
   inputContainer: { width: '100%' },
+  passwordField: { gap: Spacing.xxs },
+  helperText: { paddingHorizontal: Spacing.xxs },
   errorBox: {
     borderLeftWidth: 3,
     borderLeftColor: AuthBrand.error,
@@ -178,6 +225,13 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
   },
   footer: { width: '100%', alignItems: 'center', gap: Spacing.xxs },
-  signupLink: { minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: Spacing.xs, paddingHorizontal: Spacing.sm },
+  accountPrompt: {
+    width: '100%',
+    flexShrink: 1,
+    textAlign: 'center',
+    minHeight: 44,
+    textAlignVertical: 'center',
+  },
+  inlineLink: { minHeight: 44, minWidth: 64, paddingHorizontal: Spacing.sm, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontWeight: '700', textDecorationLine: 'underline', letterSpacing: 1 },
 });

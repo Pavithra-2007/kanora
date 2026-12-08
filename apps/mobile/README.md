@@ -4,11 +4,11 @@ KANORA is an Android-first Japanese learning app planned for learners from JLPT 
 
 ## Get started
 
-From this directory, install dependencies and start Expo:
+From the repository root, install workspace dependencies and start Expo:
 
 ```powershell
 npm install
-npx expo start
+npm run mobile:start
 ```
 
 Press `a` in the Expo terminal to open an available Android emulator. Expo Go supports most early UI work; native speech recognition may need an Expo development build later.
@@ -26,7 +26,7 @@ Press `a` in the Expo terminal to open an available Android emulator. Expo Go su
 - Native splash currently uses a Sakura background only. Platform icon artwork is unconfigured until approved files are supplied, instead of showing Expo starter branding.
 - Public environment settings are documented in `.env.example` and read through `src/constants/environment.ts`. Never add secrets to `EXPO_PUBLIC_` variables.
 - Authentication screens use Axios and TanStack Query. The Zustand auth store tracks the active user, while native refresh/access tokens are stored with Expo SecureStore.
-- The Welcome, Home, Learning Path, Login, Register, and Profile screens share the design system. Login/register remain intentionally non-submitting until the authentication phase.
+- The Welcome, Home, Learning Path, Login, Register, and Profile screens share the design system. Login and registration submit to the Express API.
 - Native and web app navigation expose Home, Learn, and Profile; all navigation controls lead to implemented screens.
 
 ## Planned stack
@@ -41,9 +41,9 @@ Press `a` in the Expo terminal to open an available Android emulator. Expo Go su
 
 The Express authentication API is in `../backend`. It implements registration, login, refresh-token rotation, logout, and the current-user endpoint. Passwords are hashed with bcrypt; the app never stores or sends credentials except to the configured API.
 
-1. Start MongoDB, then in `../backend` run `npm install` and copy `.env.example` to `.env`.
+1. Start MongoDB, then copy `apps/backend/.env.example` to `apps/backend/.env`.
 2. Set `MONGODB_URI` and generate a private JWT secret (for example with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`). Keep this secret only in the backend `.env`.
-3. Run `npm run dev` in the backend directory.
+3. From the repository root, run `npm run backend:dev`.
 4. Copy this app's `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the backend origin reachable from the phone. Use the computer's LAN IP on the same Wi-Fi or an HTTPS tunnel; `localhost` on the phone points to the phone itself. Restart Expo after changing environment variables.
 5. Run Expo as usual and try account creation or login.
 
@@ -51,7 +51,7 @@ Registration and login are real API operations and will show a connection error 
 
 ## N5 starter content
 
-The backend stores the original lesson set from `backend/src/content/n5-lessons.ts`. Run `npm run seed:lessons` from `backend/` after configuring MongoDB. The Expo Learn tab reads the published N5 lesson list from `/api/lessons`; each lesson has examples, a quick check, and linked references. See `../docs/CONTENT_REFERENCES.md` for the sourcing and content policy.
+The backend stores the original lesson set from `../backend/src/content/n5-lessons.ts`. Run `npm run backend:seed:lessons` from the repository root after configuring MongoDB. The Expo Learn tab reads the published N5 lesson list from `/api/lessons`; each lesson has examples, a quick check, and linked references. See `../../docs/CONTENT_REFERENCES.md` for the sourcing and content policy.
 
 ## Kana learning map
 
