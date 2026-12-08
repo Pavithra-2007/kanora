@@ -19,14 +19,14 @@ The JLPT does not publish a fixed post-2010 checklist of every vocabulary, kanji
 
 ## Current content set
 
-`backend/src/content/n5-lessons.ts` contains the original N5 starter lessons:
+`apps/backend/src/content/n5-lessons.ts` contains the original N5 starter lessons:
 
 - Hiragana: the five vowels.
 - First greetings and introductions.
 - Build a simple sentence with です.
 - Numbers 1–10.
 
-Each lesson includes learning objectives, example items, a short self-check, and references with a note about how each source informed the lesson. The seed script is idempotent and can be run with `npm run seed:lessons` from `backend/`.
+Each lesson includes learning objectives, example items, a short self-check, and references with a note about how each source informed the lesson. The seed script is idempotent and can be run from the repository root with `npm run backend:seed:lessons` after configuring MongoDB.
 
 ## Expansion checklist
 

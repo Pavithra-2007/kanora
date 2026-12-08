@@ -1,42 +1,40 @@
 # KANORA Deployment Guide
 
-## 1. Backend
-Deploy the existing Node.js/Express backend (Phase 4+) to a service such as Render, Railway, or another Node-compatible host.
+KANORA's active applications are the Express API in `apps/backend/` and the Expo mobile app in `apps/mobile/`. The repository root uses npm workspaces.
 
-Required production environment values include:
-- `NODE_ENV=production`
-- `MONGODB_URI=<MongoDB Atlas URI>`
-- `JWT_SECRET=<long random secret>`
-- `GEMINI_API_KEY=<Gemini key>`
-- `GEMINI_MODEL=gemini-2.5-flash`
-- Production CORS origins
+## Backend API
 
-Do not place any of these secrets in Flutter.
+Install from the repository root and build the backend workspace:
 
-## 2. Flutter API URL
-Replace the development API URL with the HTTPS production API endpoint before release.
-
-For Android emulator development, `10.0.2.2` points to the host machine. It should not be used for the production build.
-
-## 3. Android release
-From the Flutter project root:
-
-```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter build appbundle --release
+```sh
+npm ci
+npm run backend:build
+npm run backend:start
 ```
 
-The Play Store-ready AAB is produced under `build/app/outputs/bundle/release/`.
+Configure the backend environment through the hosting provider's secret manager. Required settings are `NODE_ENV`, `MONGODB_URI`, and `JWT_ACCESS_SECRET`; `PORT` is optional and defaults to 4000. Set `CORS_ORIGINS` to the browser origins that should call the API. Native Expo requests do not send a browser Origin header.
 
-## 4. Store readiness
-Before publishing, configure the application ID, signing key, app icon, splash screen, privacy policy URL, screenshots, description, age/content declarations, and required permissions in the store console.
+To publish the starter lessons, configure MongoDB and run `npm run backend:seed:lessons` from the repository root. Confirm the deployed `/health` endpoint reports ready after the database connects.
 
-### Release API URL
+Sakura uses the OpenAI Responses API. Configure `OPENAI_API_KEY` only on the backend if enabling the tutor; `OPENAI_MODEL` is optional. See [Sakura setup](SAKURA_SENSEI_SETUP.md) for request behavior and provider details. Never put server credentials in the mobile app or an `EXPO_PUBLIC_` variable.
 
-Build with the production backend URL without editing source code:
+## Expo mobile app
 
-```bash
-flutter build appbundle --release --dart-define=KANORA_API_BASE_URL=https://api.example.com/api
+Set `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` to the HTTPS API origin. The app adds `/api` to that origin. This variable is public configuration; do not put secrets in the mobile environment. `EXPO_PUBLIC_APP_ENV` can identify the public app environment.
+
+Build and distribute Android and iOS apps through the Expo release process used by the project. Configure production app identifiers, signing credentials, icons, privacy details, permissions, and store listings in the appropriate Expo and store settings. Do not commit signing credentials or private environment files.
+
+The mobile app also has an Expo web target. Configure its production API origin and ensure that origin is allowed by backend CORS when the browser calls the API directly.
+
+## Release checks
+
+Run these workspace checks from the repository root before release:
+
+```sh
+npm run mobile:typecheck
+npm run mobile:lint
+npm run backend:typecheck
+npm run backend:build
 ```
+
+Also verify authentication, lesson loading, Sakura configuration if enabled, and the health endpoint against the deployment environment.

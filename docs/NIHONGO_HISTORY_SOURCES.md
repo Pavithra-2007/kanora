@@ -1,6 +1,6 @@
 # NIHONGO history and culture content notes
 
-This source sheet supports the editorial content in `mobile/src/features/history/history-data.ts` and `mobile/src/features/culture/food-data.ts`. It is for project review; source links are not shown as a feature in the app UI.
+This source sheet supports the editorial content in `apps/mobile/src/features/history/history-data.ts` and `apps/mobile/src/features/culture/food-data.ts`. It is for project review; source links are not shown as a feature in the app UI.
 
 ## Period dates and historical context
 

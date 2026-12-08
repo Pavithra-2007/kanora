@@ -4,7 +4,7 @@ KANORA sends authenticated chat requests from the mobile app to `POST /api/sense
 
 ## Configure the provider
 
-Add these values to the private `backend/.env` file or to the backend host's secret manager:
+Add these values to the private `apps/backend/.env` file or to the backend host's secret manager:
 
 ```dotenv
 OPENAI_API_KEY=your-server-side-api-key

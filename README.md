@@ -1,51 +1,39 @@
-# KANORA – Japanese Learning Application
+# KANORA
 
-KANORA is a Japanese language learning application designed to help beginners learn Japanese through interactive lessons, vocabulary practice, writing exercises, quizzes, and AI-powered conversations.
+KANORA is a Japanese learning project. The active applications are organized as npm workspaces:
 
-## Features
+- `apps/web/` — Independent Next.js, React, and TypeScript website.
+- `apps/mobile/` — Expo, React Native, and TypeScript app for Android and iOS.
+- `apps/backend/` — Express and TypeScript API backed by MongoDB.
 
-- User registration and login.
-- Japanese language lessons for JLPT N5 beginners.
-- Hiragana and Katakana learning.
-- Vocabulary and grammar practice.
-- Interactive quizzes and MCQ exercises.
-- Fill-in-the-blank exercises.
-- Japanese writing practice with hints and answer explanations.
-- Vocabulary flashcards with meanings and examples.
-- Practice progress and accuracy tracking.
-- XP points and daily streak tracking.
-- Sakura – AI-powered Japanese learning assistant.
-- Voice-based Japanese conversations.
-- Japanese speech recognition and text-to-speech.
-- Practice session summaries and retry options.
-- User-friendly interface with Japanese-inspired design.
+The website has its own desktop-first navigation and responsive landing page. It is separate from the Expo mobile app.
 
-## Technologies Used
+## Getting started
 
-- **Frontend:** Flutter, Dart
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB
-- **AI Integration:** Gemini API (server-side)
-- **Voice Features:** speech_to_text, flutter_tts
+Install dependencies from the repository root:
 
-## Getting Started
+```sh
+npm install
+```
 
-1. Install Flutter SDK.
-2. Run `flutter pub get`.
-3. Configure the backend environment.
-4. Start the backend server.
-5. Configure the appropriate API base URL.
-6. Run `flutter run`.
+Configure local environment files from their examples without committing private values:
 
-## Security
+- Backend: copy `apps/backend/.env.example` to `apps/backend/.env` and configure MongoDB and the JWT secret.
+- Mobile: copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL` to the reachable backend origin.
 
-- API keys and credentials are stored securely outside the source code.
-- Database credentials and private configuration are not included in the repository.
-- Production secrets must be configured through secure environment variables.
+Start the API and mobile app in separate terminals from the repository root:
 
-## Project Documentation
+```sh
+npm run backend:dev
+npm run mobile:start
+```
 
-- `docs/PRODUCTION_CHECKLIST.md`
-- `docs/DEPLOYMENT.md`
-- `android_release/README.md`
-- `.env.example`
+Start the website from the repository root with:
+
+```sh
+npm run web:dev
+```
+
+Other workspace commands include `npm run web:build`, `npm run web:lint`, `npm run web:typecheck`, `npm run mobile:android`, `npm run mobile:ios`, `npm run mobile:lint`, `npm run backend:build`, and `npm run backend:typecheck`.
+
+See [website setup](apps/web/README.md), [mobile setup](apps/mobile/README.md), [deployment notes](docs/DEPLOYMENT.md), [Sakura setup](docs/SAKURA_SENSEI_SETUP.md), and [content references](docs/CONTENT_REFERENCES.md).
