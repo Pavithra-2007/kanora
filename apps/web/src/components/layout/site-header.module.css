@@ -1,0 +1,53 @@
+.header {
+  position: relative;
+  z-index: 5;
+  border-bottom: 1px solid rgba(32, 43, 42, 0.08);
+  background: rgba(255, 254, 250, 0.94);
+}
+
+.inner {
+  width: min(calc(100% - 64px), var(--page-width));
+  height: 82px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.brandSeal { color: var(--sakura); font-family: var(--font-display); font-size: 25px; line-height: 1; }
+.brandName { font-size: 15px; font-weight: 700; letter-spacing: 0.2em; }
+
+.desktopNav { display: flex; align-items: center; gap: clamp(24px, 3vw, 44px); margin-left: auto; }
+.desktopNav a, .mobileMenu nav a { color: var(--ink-soft); font-size: 13px; text-decoration: none; transition: color 160ms ease; }
+.desktopNav a:hover, .mobileMenu nav a:hover { color: var(--pine); }
+
+.headerCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--pine);
+  border-radius: 3px;
+  padding: 12px 16px;
+  color: var(--pine-dark);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 180ms ease, color 180ms ease;
+}
+.headerCta:hover { color: white; background: var(--pine); }
+.headerCta span { color: var(--sakura); font-size: 16px; line-height: 0.8; }
+
+.mobileMenu { display: none; position: relative; }
+.mobileMenu summary { width: 42px; height: 42px; display: grid; align-content: center; justify-items: center; gap: 5px; cursor: pointer; list-style: none; }
+.mobileMenu summary::-webkit-details-marker { display: none; }
+.mobileMenu summary span { width: 19px; height: 1px; background: var(--ink); }
+.mobileMenu nav { position: absolute; top: 52px; right: 0; min-width: 220px; display: grid; gap: 2px; padding: 10px; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 14px 35px rgba(32, 43, 42, 0.1); }
+.mobileMenu nav a { padding: 12px; }
+
+@media (max-width: 760px) {
+  .inner { width: min(calc(100% - 40px), var(--page-width)); height: 70px; gap: 16px; }
+  .desktopNav, .headerCta { display: none; }
+  .mobileMenu { display: block; }
+}

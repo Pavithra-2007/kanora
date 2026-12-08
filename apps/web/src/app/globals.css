@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light;
+  --ink: #202b2a;
+  --ink-soft: #4f5d59;
+  --ink-muted: #77817b;
+  --paper: #fffefa;
+  --paper-warm: #f7f5ef;
+  --surface: #ffffff;
+  --line: #e8e6de;
+  --pine: #244d43;
+  --pine-dark: #19382f;
+  --moss: #b7c6ae;
+  --sakura: #d58e9a;
+  --sakura-soft: #f2dfe0;
+  --gold: #c5a66f;
+  --font-body: Arial, "Helvetica Neue", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --page-width: 1200px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+button, a { -webkit-tap-highlight-color: transparent; }
+
+::selection { background: var(--sakura-soft); color: var(--ink); }
+
+:focus-visible {
+  outline: 3px solid var(--sakura);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
