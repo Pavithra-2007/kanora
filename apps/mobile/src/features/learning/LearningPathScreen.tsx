@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AppButton, AppCard, AppHeader, AppText, EmptyState, ErrorState, LoadingIndicator, ScreenContainer } from '@/components/common';
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
 import { Spacing } from '@/constants/theme';
 import { hiraganaMicroLessons, katakanaMicroLessons, type MicroLessonUnit } from '@/features/kana/micro-lessons';
@@ -15,11 +15,11 @@ import { useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
 
 const jlptLevels = [
-  { level: 'N5', description: 'Beginner foundations' },
-  { level: 'N4', description: 'Elementary Japanese' },
-  { level: 'N3', description: 'Everyday understanding' },
-  { level: 'N2', description: 'Broader fluency' },
-  { level: 'N1', description: 'Advanced comprehension' },
+  { level: 'N5', description: 'Beginner' },
+  { level: 'N4', description: 'Elementary' },
+  { level: 'N3', description: 'Intermediate' },
+  { level: 'N2', description: 'Upper-intermediate' },
+  { level: 'N1', description: 'Advanced' },
 ];
 
 const categoryGlyph: Record<string, string> = {
@@ -36,7 +36,7 @@ export default function LearningPathScreen() {
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
-        <AppHeader title="Your learning path" subtitle="A clear route from your first kana to JLPT N1." />
+      <AppHeader title="Your learning path" subtitle="A calm, step-by-step start with Japanese." />
       </AnimatedEntrance>
 
       <AnimatedEntrance delay={35}>
@@ -83,22 +83,9 @@ export default function LearningPathScreen() {
         </View>
       </AnimatedEntrance>
 
-      {lessons.isLoading ? (
-        <AppCard variant="flat"><AppText tone={theme.secondaryText}>Loading lessons…</AppText></AppCard>
-      ) : null}
-      {lessons.isError ? (
-        <AppCard style={styles.stateCard}>
-          <AppText variant="subheading">We couldn’t load lessons</AppText>
-          <AppText variant="bodySmall" tone={theme.secondaryText}>Check that the KANORA API is running, then try again.</AppText>
-          <AppButton label="Try again" variant="outline" onPress={() => void lessons.refetch()} />
-        </AppCard>
-      ) : null}
-      {lessons.data?.length === 0 ? (
-        <AppCard style={styles.stateCard}>
-          <AppText variant="subheading">Lessons are being prepared</AppText>
-          <AppText variant="bodySmall" tone={theme.secondaryText}>The first N5 lessons will appear here when content is published.</AppText>
-        </AppCard>
-      ) : null}
+      {lessons.isLoading ? <LoadingIndicator label="Loading N5 lessons…" /> : null}
+      {lessons.isError ? <ErrorState title="We couldn’t load lessons" description="Check your connection, then try again." onRetry={() => void lessons.refetch()} /> : null}
+      {lessons.isSuccess && lessons.data.length === 0 ? <EmptyState title="Lessons are being prepared" description="Published N5 lessons will appear here." /> : null}
       {lessons.data?.map((lesson, index) => {
         const destination = lessonDestinations[lesson.slug] ?? fallbackDestination;
         return (
@@ -109,7 +96,7 @@ export default function LearningPathScreen() {
               </View>
               <AppCard style={styles.destinationCard} variant="outlined">
                 <View style={styles.destinationHeading}>
-                  <View style={styles.cityBadge}><AppText variant="bodyMedium" tone={theme.primaryDark}>{destination.symbol}</AppText></View>
+                  <View style={[styles.cityBadge, { backgroundColor: theme.primarySoft }]}><AppText variant="bodyMedium" tone={theme.primaryDark}>{destination.symbol}</AppText></View>
                   <View style={styles.cityCopy}>
                     <AppText variant="caption" tone={theme.primaryDark}>{destination.region.toUpperCase()} · N5</AppText>
                     <AppText variant="subheading">{destination.city}</AppText>
@@ -140,7 +127,7 @@ const styles = StyleSheet.create({
   levelList: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.xs },
   levelItem: { flex: 1, alignItems: 'center', gap: Spacing.xs },
   levelMarker: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  levelLabel: { textAlign: 'center', fontSize: 12, lineHeight: 16 },
+  levelLabel: { textAlign: 'center' },
   sectionTitle: { gap: Spacing.xs, marginTop: Spacing.sm },
   mapSection: { gap: Spacing.md, marginTop: Spacing.sm },
   mapNode: { minHeight: 90, borderWidth: 1, borderRadius: 20, padding: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
@@ -168,7 +155,7 @@ const styles = StyleSheet.create({
   routeConnector: { width: 3, height: 26, borderRadius: 2, alignSelf: 'center', marginVertical: 2 },
   destinationCard: { width: '100%', gap: Spacing.xs, padding: Spacing.md, borderRadius: 20 },
   destinationHeading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  cityBadge: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCEBF0' },
+  cityBadge: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   cityCopy: { flex: 1, gap: 2 },
   destinationImage: { width: 66, height: 52, borderRadius: 12 },
 });
@@ -217,7 +204,7 @@ function KanaLearningMap({ script }: { script: KanaScript }) {
         </AppText>
       </View>
       {!hasLoaded ? (
-        <AppCard variant="flat"><AppText tone={theme.secondaryText}>Restoring your learning path…</AppText></AppCard>
+        <LoadingIndicator label="Restoring your learning path…" />
       ) : (
         <View>
           <View style={styles.mapProgressArea}>

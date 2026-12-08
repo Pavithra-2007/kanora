@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, type TextInputKeyPressEvent } from 'react-native';
 
 import { AppButton, AppCard, AppHeader, AppInput, AppText, LoadingIndicator, ScreenContainer } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
@@ -19,10 +19,10 @@ const greeting: ChatMessage = {
   content: 'こんにちは！ I’m Sakura, your Japanese practice partner. Ask in English or Japanese, and we’ll work through it together.',
 };
 const levelLabels: Record<JlptLevel, string> = {
-  N5: 'New to Japanese',
+  N5: 'Beginner',
   N4: 'Elementary',
   N3: 'Intermediate',
-  N2: 'Upper intermediate',
+  N2: 'Upper-intermediate',
   N1: 'Advanced',
 };
 const suggestedPrompts = [
@@ -82,6 +82,18 @@ export default function SenseiScreen() {
     void requestReply(next);
   }
 
+  function handleMessageKeyPress(event: TextInputKeyPressEvent) {
+    if (Platform.OS !== 'web') return;
+    // React Native Web forwards the browser keyboard event to TextInput's onKeyPress.
+    const keyboardEvent = event as unknown as { key?: string; shiftKey?: boolean; preventDefault?: () => void; nativeEvent?: { key?: string; shiftKey?: boolean } };
+    const key = keyboardEvent.key ?? keyboardEvent.nativeEvent?.key;
+    const shiftKey = keyboardEvent.shiftKey ?? keyboardEvent.nativeEvent?.shiftKey ?? false;
+    if (key === 'Enter' && !shiftKey) {
+      keyboardEvent.preventDefault?.();
+      sendMessage();
+    }
+  }
+
   function retryLastMessage() {
     if (mutation.isPending) return;
     void requestReply(messages);
@@ -100,7 +112,7 @@ export default function SenseiScreen() {
   const errorMessage = mutation.error ? getSenseiErrorMessage(mutation.error) : null;
   return (
     <ScreenContainer contentContainerStyle={styles.screen}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
         <View style={styles.page}>
           <View style={styles.headerRow}>
             <View style={styles.headerCopy}>
@@ -164,6 +176,7 @@ export default function SenseiScreen() {
                 value={draft}
                 onChangeText={setDraft}
                 onSubmitEditing={sendMessage}
+                onKeyPress={handleMessageKeyPress}
                 returnKeyType="send"
                 blurOnSubmit={false}
                 multiline
@@ -183,10 +196,10 @@ export default function SenseiScreen() {
                 <Pressable accessibilityRole="button" accessibilityLabel={dictating ? 'Stop voice input' : 'Start voice input'} accessibilityState={{ busy: dictating }} onPress={() => dictating ? recognition.current?.stop() : startDictation()} style={[styles.micButton, { backgroundColor: dictating ? theme.primarySoft : theme.surface, borderColor: theme.border }]}>
                   <AppText variant="bodyMedium" tone={theme.primaryDark}>{dictating ? '■' : '🎙'}</AppText>
                 </Pressable>
-              </View> : <AppText variant="caption" tone={theme.secondaryText} style={styles.voiceFallback}>Voice dictation isn’t supported on this device. Type your question; Japanese reply audio is available below Sakura’s examples.</AppText>}
+              </View> : <AppText variant="caption" tone={theme.secondaryText}>Voice dictation isn’t supported on this device. Type your question; Japanese reply audio is available below Sakura’s examples.</AppText>}
             </View>
             {voiceError ? <AppText variant="caption" tone={theme.error} accessibilityRole="alert">{voiceError}</AppText> : null}
-            <AppText variant="caption" tone={theme.secondaryText} style={styles.privacyNote}>Chat text is sent to the AI service to answer. KANORA does not save chat history; avoid sharing private details.</AppText>
+            <AppText variant="caption" tone={theme.secondaryText}>Chat text is sent to the AI service to answer. KANORA does not save chat history; avoid sharing private details.</AppText>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -202,7 +215,7 @@ const styles = StyleSheet.create({
   headerCopy: { flex: 1 },
   levelArea: { gap: Spacing.xs },
   levelRow: { flexDirection: 'row', gap: Spacing.xs, paddingVertical: Spacing.xxs },
-  levelChip: { minWidth: 54, minHeight: 40, borderWidth: 1, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.sm },
+  levelChip: { minWidth: 54, minHeight: 44, borderWidth: 1, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.sm },
   messagesScroll: { flex: 1, minHeight: 140 },
   messagesContent: { gap: Spacing.sm, paddingVertical: Spacing.sm, flexGrow: 1, justifyContent: 'flex-end' },
   messageRow: { width: '100%', alignItems: 'flex-start' },
@@ -215,7 +228,7 @@ const styles = StyleSheet.create({
   loadingCard: { alignSelf: 'flex-start', paddingVertical: Spacing.xs },
   suggestions: { gap: Spacing.xs, maxHeight: 120 },
   suggestionList: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
-  suggestion: { maxWidth: '49%', borderWidth: 1, borderRadius: BorderRadius.md, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm },
+  suggestion: { maxWidth: '49%', minHeight: 44, borderWidth: 1, borderRadius: BorderRadius.md, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm, justifyContent: 'center' },
   errorCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, padding: Spacing.sm },
   errorCopy: { flex: 1, gap: Spacing.xxs },
   composer: { gap: Spacing.xs },
@@ -225,8 +238,6 @@ const styles = StyleSheet.create({
   sendButton: { minWidth: 72, marginBottom: 0 },
   composerBottom: { minHeight: 36, justifyContent: 'center' },
   voiceControls: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap' },
-  voiceChip: { minHeight: 34, borderWidth: 1, borderRadius: BorderRadius.pill, paddingHorizontal: Spacing.sm, justifyContent: 'center' },
-  micButton: { width: 40, height: 40, borderWidth: 1, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center' },
-  voiceFallback: { lineHeight: 17 },
-  privacyNote: { fontSize: 12, lineHeight: 17 },
+  voiceChip: { minHeight: 44, borderWidth: 1, borderRadius: BorderRadius.pill, paddingHorizontal: Spacing.sm, justifyContent: 'center' },
+  micButton: { width: 44, height: 44, borderWidth: 1, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center' },
 });

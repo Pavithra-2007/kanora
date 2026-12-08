@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AppButton, AppCard, AppHeader, AppText, EmptyState, ErrorState, LoadingIndicator, ScreenContainer } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { kanaCharts, type KanaScript } from '@/features/kana/kana-data';
 import { hiraganaMicroLessons } from '@/features/kana/micro-lessons';
@@ -85,6 +85,7 @@ export default function CharactersScreen() {
   const [step, setStep] = useState(0);
   const [points, setPoints] = useState<Point[]>([]);
   const [strokeBreaks, setStrokeBreaks] = useState<number[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const entries = useMemo(() => script === 'kanji' ? kanjiEntries : getKanaEntries(script), [script]);
   const groups = useMemo(() => getCharacterGroups(script), [script]);
   const selectedGroup = groups.find((group) => group.label === groupLabel) ?? groups[0];
@@ -93,7 +94,11 @@ export default function CharactersScreen() {
   const guide = guidedStrokes[selected.character] ?? [];
   const characterLearned = learned.includes(selected.id);
 
-  useEffect(() => { void loadProgress(); }, [loadProgress]);
+  const retryProgress = useCallback(() => {
+    setLoadError(false);
+    void loadProgress().catch(() => setLoadError(true));
+  }, [loadProgress]);
+  useEffect(() => { void loadProgress().catch(() => setLoadError(true)); }, [loadProgress]);
   const pushPoint = useCallback((event: GestureResponderEvent) => {
     const { locationX, locationY } = event.nativeEvent;
     setPoints((current) => [...current, { x: locationX, y: locationY }]);
@@ -105,7 +110,9 @@ export default function CharactersScreen() {
     onPanResponderMove: pushPoint,
   }), [points.length, pushPoint]);
 
-  if (!selected) return null;
+  if (!selected) return <ScreenContainer><EmptyState title="No characters in this set" description="Choose another script or group to continue practising." /></ScreenContainer>;
+  if (loadError) return <ScreenContainer><ErrorState description="Your saved character progress could not be loaded." onRetry={retryProgress} /></ScreenContainer>;
+  if (!progressLoaded) return <ScreenContainer><LoadingIndicator label="Loading your character practice…" /></ScreenContainer>;
   const strokeSegments = strokeBreaks.flatMap((start, index) => {
     const end = strokeBreaks[index + 1] ?? points.length;
     return points.slice(start, end).slice(1).map((point, offset) => ({ from: points[start + offset], to: point, key: `${start}-${offset}` })).filter((segment) => Boolean(segment.from));
@@ -179,7 +186,7 @@ export default function CharactersScreen() {
         {guide.length ? <>
           <View style={[styles.stepPreview, { borderColor: theme.border, backgroundColor: theme.surface }]}>
             <AppText variant="display" tone={theme.primarySoft} style={styles.ghostGlyph}>{selected.character}</AppText>
-            <View style={styles.stepBadge}><AppText variant="button" tone={theme.primaryDark}>{step + 1}</AppText></View>
+            <View style={[styles.stepBadge, { backgroundColor: theme.primarySoft }]}><AppText variant="button" tone={theme.primaryDark}>{step + 1}</AppText></View>
             <AppText variant="bodyMedium" style={styles.stepText}>{guide[step]}</AppText>
           </View>
           <View style={styles.stepActions}>
@@ -193,7 +200,7 @@ export default function CharactersScreen() {
       <AppCard style={styles.practiceCard}>
         <View style={styles.groupHead}>
           <View style={styles.detailCopy}><AppText variant="heading3">Your tracing pad</AppText><AppText variant="caption" tone={theme.secondaryText}>Draw with a finger or stylus</AppText></View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Clear drawing and retry" onPress={() => { setPoints([]); setStrokeBreaks([]); }}><AppText variant="button" tone={theme.primaryDark}>Clear</AppText></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear drawing and retry" onPress={() => { setPoints([]); setStrokeBreaks([]); }} style={styles.clearButton}><AppText variant="button" tone={theme.primaryDark}>Clear</AppText></Pressable>
         </View>
         <View {...panResponder.panHandlers} style={[styles.drawArea, { borderColor: theme.border, backgroundColor: theme.surfaceSecondary }]}>
           <AppText variant="display" tone={theme.border} style={styles.traceGuide}>{selected.character}</AppText>
@@ -219,7 +226,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, minHeight: 48, borderRadius: BorderRadius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.xs },
   groupCard: { gap: Spacing.sm },
   groupChips: { gap: Spacing.xs },
-  groupChip: { minHeight: 40, borderWidth: 1, borderRadius: BorderRadius.pill, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center' },
+  groupChip: { minHeight: 44, borderWidth: 1, borderRadius: BorderRadius.pill, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center' },
   groupHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   characterGrid: { gap: Spacing.xs, paddingVertical: Spacing.xs },
   characterTile: { width: 64, minHeight: 78, borderWidth: 1, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center', gap: 2 },
@@ -231,10 +238,11 @@ const styles = StyleSheet.create({
   guideCard: { gap: Spacing.md },
   stepPreview: { minHeight: 128, borderWidth: 1, borderRadius: BorderRadius.md, padding: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, overflow: 'hidden' },
   ghostGlyph: { position: 'absolute', right: Spacing.sm, opacity: 0.3 },
-  stepBadge: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#FCECF1', alignItems: 'center', justifyContent: 'center' },
+  stepBadge: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
   stepActions: { flexDirection: 'row', gap: Spacing.sm },
   practiceCard: { gap: Spacing.md },
+  clearButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   drawArea: { height: 210, borderWidth: 1, borderRadius: BorderRadius.md, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
   traceGuide: { position: 'absolute', opacity: 0.25 },
   drawPrompt: { position: 'absolute', bottom: Spacing.sm },

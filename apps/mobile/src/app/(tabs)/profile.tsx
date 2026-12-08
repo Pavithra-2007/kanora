@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
-import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AppButton, AppCard, AppHeader, AppText, ErrorState, LoadingIndicator, ScreenContainer } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import { calculateLearningStats } from '@/features/profile/profile-stats';
 import { logoutAccount } from '@/services/auth-api';
@@ -14,6 +14,13 @@ import { useLearningPreferencesStore, type JlptLevel } from '@/store/learning-pr
 import { useAppTheme } from '@/theme';
 
 const jlptLevels: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1'];
+const jlptLabels: Record<JlptLevel, string> = {
+  N5: 'Beginner',
+  N4: 'Elementary',
+  N3: 'Intermediate',
+  N2: 'Upper-intermediate',
+  N1: 'Advanced',
+};
 
 export default function ProfileScreen() {
   const theme = useAppTheme();
@@ -34,16 +41,19 @@ export default function ProfileScreen() {
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => {
-    void loadProgress();
-    void loadPreferences();
+  const retryProfileData = useCallback(() => {
+    setLoadError(false);
+    void Promise.all([loadProgress(), loadPreferences()]).catch(() => setLoadError(true));
   }, [loadPreferences, loadProgress]);
+  useEffect(() => { void Promise.all([loadProgress(), loadPreferences()]).catch(() => setLoadError(true)); }, [loadPreferences, loadProgress]);
 
   const unitProgress = progress.hiragana.unitProgress;
   const stats = useMemo(() => calculateLearningStats(unitProgress), [unitProgress]);
   const initials = user?.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '🌸';
   const dataLoaded = progressLoaded && preferencesLoaded;
+  const selectedGoal = jlptGoal ?? 'N5';
 
   async function inviteFriend() {
     if (sharing) return;
@@ -80,6 +90,8 @@ export default function ProfileScreen() {
     { title: 'Three-day rhythm', description: 'Keep a three-day learning streak.', current: Math.min(stats.streak, 3), target: 3 },
   ];
 
+  if (loadError) return <ScreenContainer><ErrorState description="Your saved profile data could not be loaded." onRetry={retryProfileData} /></ScreenContainer>;
+
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AppHeader title="Your profile" subtitle="Your learning, goals, and account settings." />
@@ -99,7 +111,7 @@ export default function ProfileScreen() {
       </AppCard>
 
       {!dataLoaded ? (
-        <AppCard variant="flat"><AppText tone={theme.secondaryText}>Loading your learning data…</AppText></AppCard>
+        <LoadingIndicator label="Loading your learning data…" />
       ) : (
         <>
           <AppCard style={styles.statsCard}>
@@ -132,12 +144,12 @@ export default function ProfileScreen() {
             <View style={styles.sectionHeading}>
               <AppText variant="heading3">JLPT learning goal</AppText>
               <AppText variant="caption" tone={theme.secondaryText}>
-                {jlptGoal ? `Your selected target: ${jlptGoal}` : 'Choose a target level to guide your study path.'}
+                {`Your selected target: ${selectedGoal} · ${jlptLabels[selectedGoal]}`}
               </AppText>
             </View>
             <View style={styles.levelRow}>
               {jlptLevels.map((level) => {
-                const selected = jlptGoal === level;
+                const selected = selectedGoal === level;
                 return (
                   <Pressable
                     key={level}
@@ -145,7 +157,7 @@ export default function ProfileScreen() {
                     accessibilityState={{ selected }}
                     onPress={() => setJlptGoal(level)}
                     style={[styles.levelButton, { backgroundColor: selected ? theme.primarySoft : theme.surfaceSecondary, borderColor: selected ? theme.primary : theme.border }]}>
-                    <AppText variant="caption" tone={selected ? theme.primaryDark : theme.secondaryText}>{level}</AppText>
+                    <AppText variant="caption" tone={selected ? theme.primaryDark : theme.secondaryText}>{level} · {jlptLabels[level]}</AppText>
                   </Pressable>
                 );
               })}
@@ -264,10 +276,10 @@ const styles = StyleSheet.create({
   goalCopy: { flex: 1, gap: Spacing.xxs },
   goalLabel: { fontWeight: '700' },
   stepper: { flexDirection: 'row', gap: Spacing.xs },
-  stepButton: { width: 40, height: 40, borderRadius: BorderRadius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  stepButton: { width: 44, height: 44, borderRadius: BorderRadius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   levelCard: { gap: Spacing.md },
   levelRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
-  levelButton: { minWidth: 48, minHeight: 42, borderRadius: BorderRadius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.sm },
+  levelButton: { minHeight: 44, borderRadius: BorderRadius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.md },
   achievementCard: { gap: Spacing.sm },
   achievementRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.sm, borderRadius: BorderRadius.md, borderWidth: 1 },
   achievementCopy: { flex: 1, gap: 2 },
