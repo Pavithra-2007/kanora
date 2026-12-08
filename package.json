@@ -1,0 +1,29 @@
+{
+  "name": "kanora",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/mobile",
+    "apps/backend",
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile:start": "npm run start --workspace=kanora-mobile",
+    "mobile:android": "npm run android --workspace=kanora-mobile",
+    "mobile:ios": "npm run ios --workspace=kanora-mobile",
+    "mobile:web": "npm run web --workspace=kanora-mobile",
+    "mobile:lint": "npm run lint --workspace=kanora-mobile",
+    "mobile:typecheck": "npm exec --workspace=kanora-mobile -- tsc --noEmit",
+    "web:dev": "npm run dev --workspace=kanora-web",
+    "web:build": "npm run build --workspace=kanora-web",
+    "web:start": "npm run start --workspace=kanora-web",
+    "web:lint": "npm run lint --workspace=kanora-web",
+    "web:typecheck": "npm run typecheck --workspace=kanora-web",
+    "backend:dev": "npm run dev --workspace=kanora-api",
+    "backend:start": "npm run start --workspace=kanora-api",
+    "backend:build": "npm run build --workspace=kanora-api",
+    "backend:typecheck": "npm run typecheck --workspace=kanora-api",
+    "backend:seed:lessons": "npm run seed:lessons --workspace=kanora-api"
+  }
+}
