@@ -1,36 +1,64 @@
+'use client';
+
 import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { BookOpen, Home, Languages, MessageCircle, Pencil, UserRound } from 'lucide-react';
 
 import styles from './site-header.module.css';
 
 const navigation = [
-  { href: '#approach', label: 'Our approach' },
-  { href: '#learning-path', label: 'Learning path' },
-  { href: '#culture', label: 'Culture notes' },
+  { href: '/', label: 'Home', Icon: Home },
+  { href: '/lessons', label: 'Lessons', Icon: BookOpen },
+  { href: '/characters', label: 'Characters', Icon: Languages },
+  { href: '/practice', label: 'Practice', Icon: Pencil },
+  { href: '/sensei', label: 'Sakura Sensei', Icon: MessageCircle },
+  { href: '/profile', label: 'Profile', Icon: UserRound },
 ];
+
+function NavigationItems({ mobile = false }: { mobile?: boolean }) {
+  const pathname = usePathname();
+
+  return navigation.map(({ href, label, Icon }) => {
+    const active = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+    return (
+      <Link
+        aria-current={active ? 'page' : undefined}
+        className={mobile ? styles.mobileLink : styles.navLink}
+        href={href}
+        key={href}
+      >
+        <Icon aria-hidden="true" className={styles.navIcon} />
+        <span>{label}</span>
+      </Link>
+    );
+  });
+}
 
 export function SiteHeader() {
   return (
-    <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link className={styles.brand} href="/" aria-label="KANORA home">
-          <span className={styles.brandSeal} aria-hidden="true">花</span>
-          <span className={styles.brandName}>KANORA</span>
-        </Link>
-
-        <nav className={styles.desktopNav} aria-label="Main navigation">
-          {navigation.map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
-        </nav>
-
-        <a className={styles.headerCta} href="#learning-path">Find your first step <span aria-hidden="true">↗</span></a>
-
-        <details className={styles.mobileMenu}>
-          <summary aria-label="Open navigation menu"><span /><span /></summary>
-          <nav aria-label="Mobile navigation">
-            {navigation.map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
-            <a href="#learning-path">Find your first step</a>
+    <>
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          <Link className={styles.brand} href="/" aria-label="KANORA home">
+            <Image
+              alt="KANORA"
+              className={styles.brandLogo}
+              height={64}
+              priority
+              src="/brand/kanora-logo-dark.webp"
+              width={128}
+            />
+          </Link>
+          <nav className={styles.desktopNav} aria-label="Main navigation">
+            <NavigationItems />
           </nav>
-        </details>
-      </div>
-    </header>
+          <span className={styles.headerNote}>A little Japanese, at your pace.</span>
+        </div>
+      </header>
+      <nav className={styles.mobileNav} aria-label="Main navigation">
+        <NavigationItems mobile />
+      </nav>
+    </>
   );
 }

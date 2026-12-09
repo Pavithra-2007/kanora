@@ -1,9 +1,23 @@
 import type { Metadata } from 'next';
+import { Noto_Sans_JP, Nunito_Sans } from 'next/font/google';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 
 import './globals.css';
+
+const notoSansJp = Noto_Sans_JP({
+  variable: '--font-noto-sans-jp',
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  preload: false,
+});
+
+const nunitoSans = Nunito_Sans({
+  variable: '--font-nunito-sans',
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'KANORA — Japanese, with room to grow',
@@ -14,10 +28,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>
+      <body className={`${notoSansJp.variable} ${nunitoSans.variable}`}>
         <SiteHeader />
-        <main>{children}</main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

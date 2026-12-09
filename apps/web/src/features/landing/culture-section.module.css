@@ -17,14 +17,14 @@
 .artPath { position: absolute; right: 0; bottom: -48px; left: 0; height: 90px; background: #d6c69e; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
 .artLabel { position: absolute; bottom: 21%; left: 8%; display: flex; align-items: baseline; gap: 8px; color: #fffefa; }
 .artLabel span { font-family: var(--font-display); font-size: 24px; }
-.artLabel i { font-size: 9px; font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
-.artCaption { position: absolute; bottom: 17px; left: 18px; color: var(--pine-dark); font-size: 8px; font-weight: 700; letter-spacing: .17em; }
+.artLabel i { font-size: 12px; font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
+.artCaption { position: absolute; bottom: 17px; left: 18px; color: var(--pine-dark); font-size: 12px; font-weight: 700; letter-spacing: .17em; }
 .copy { padding: 12px 0; }
 .notes { margin: 29px 0 24px; padding: 0; border-top: 1px solid #ddded4; list-style: none; }
 .notes li { display: grid; grid-template-columns: 42px 1fr 20px; align-items: center; min-height: 49px; border-bottom: 1px solid #ddded4; color: var(--ink); font-family: var(--font-display); font-size: 15px; }
-.notes li span { color: var(--sakura); font-family: var(--font-body); font-size: 9px; letter-spacing: .1em; }
+.notes li span { color: var(--sakura); font-family: var(--font-body); font-size: 12px; letter-spacing: .1em; }
 .notes li i { color: var(--ink-muted); font-family: var(--font-body); font-size: 13px; font-style: normal; text-align: right; }
-.link { color: var(--pine); font-size: 11px; font-weight: 700; text-decoration-color: #9daea2; text-underline-offset: 5px; }
+.link { color: var(--pine); font-size: 12px; font-weight: 700; text-decoration-color: #9daea2; text-underline-offset: 5px; }
 .link span { padding-left: 7px; color: var(--sakura); font-size: 15px; }
 
 @media (max-width: 760px) {

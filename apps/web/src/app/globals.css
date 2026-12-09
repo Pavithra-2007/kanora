@@ -1,21 +1,131 @@
 :root {
   color-scheme: light;
-  --ink: #202b2a;
-  --ink-soft: #4f5d59;
-  --ink-muted: #77817b;
-  --paper: #fffefa;
-  --paper-warm: #f7f5ef;
-  --surface: #ffffff;
-  --line: #e8e6de;
-  --pine: #244d43;
-  --pine-dark: #19382f;
-  --moss: #b7c6ae;
-  --sakura: #d58e9a;
-  --sakura-soft: #f2dfe0;
+  --color-background: #fffaf4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f1ec;
+  --color-ink: #30252f;
+  --color-ink-soft: #554b55;
+  --color-ink-muted: #746b74;
+  --color-line: #e9dfe2;
+  --color-primary: #d76583;
+  --color-primary-soft: #fcebf0;
+  --color-primary-ink: #542638;
+  --color-matcha: #52735b;
+  --color-matcha-soft: #eff4ec;
+  --color-gold: #9a6c24;
+  --color-gold-soft: #fbf2df;
+  --color-danger: #a33f46;
+  --color-danger-soft: #fbedec;
+  --color-action: #542638;
+  --color-action-text: #ffffff;
+  --color-action-hover: #3d1d2b;
+  --color-focus: #9e4e67;
+  --color-nav: #28232d;
+  --color-nav-text: #fffaf7;
+  --color-nav-muted: #d1c8d0;
+  --color-nav-line: #4a414c;
+  --color-nav-inset: #342e39;
+  --color-nav-hover: #403945;
+  --color-nav-active: #f5dce3;
+  --color-nav-active-text: #432a39;
+  --nav-surface: var(--color-nav);
+  --nav-text: var(--color-nav-text);
+  --nav-muted: var(--color-nav-muted);
+  --nav-line: var(--color-nav-line);
+  --nav-inset: var(--color-nav-inset);
+  --nav-hover: var(--color-nav-hover);
+  --nav-active: var(--color-nav-active);
+  --nav-active-text: var(--color-nav-active-text);
+
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-soft);
+  --ink-muted: var(--color-ink-muted);
+  --paper: var(--color-background);
+  --paper-warm: var(--color-surface-muted);
+  --surface: var(--color-surface);
+  --line: var(--color-line);
+  --pine: var(--color-matcha);
+  --pine-dark: #3f5a47;
+  --moss: #a8c5a0;
+  --sakura: var(--color-primary);
+  --sakura-soft: var(--color-primary-soft);
   --gold: #c5a66f;
-  --font-body: Arial, "Helvetica Neue", sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+  --font-body: var(--font-nunito-sans), var(--font-noto-sans-jp), "Segoe UI", sans-serif;
+  --font-display: var(--font-nunito-sans), var(--font-noto-sans-jp), "Yu Gothic", sans-serif;
   --page-width: 1200px;
+
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 40px;
+  --space-4xl: 56px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 12px 32px rgb(48 37 47 / 7%);
+  --shadow-raised: 0 18px 48px rgb(48 37 47 / 12%);
+  --nav-height: 76px;
+  --nav-mobile-height: 60px;
+  --target-min: 44px;
+  --icon-sm: 18px;
+  --icon-lg: 28px;
+  --text-tiny: 12px;
+  --text-caption: 12px;
+  --text-nav: 13px;
+  --text-body: 16px;
+  --text-body-lg: 18px;
+  --text-h3: 22px;
+  --text-h4: 20px;
+  --text-h2: 30px;
+  --text-h2-mobile: 26px;
+  --text-h1: clamp(38px, 5vw, 62px);
+  --text-brand: 17px;
+  --tracking-wide: 0.12em;
+  --tracking-brand: 0.16em;
+  --transition-fast: 160ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-background: #211b21;
+    --color-surface: #2d252d;
+    --color-surface-muted: #302832;
+    --color-ink: #f8f0f3;
+    --color-ink-soft: #d8cbd3;
+    --color-ink-muted: #c0b2ba;
+    --color-line: #493d47;
+    --color-primary: #ffc1cc;
+    --color-primary-soft: #493641;
+    --color-primary-ink: #f8e9ee;
+    --color-matcha: #a8c5a0;
+    --color-matcha-soft: #2e3d34;
+    --color-gold: #f0c47f;
+    --color-gold-soft: #493b2d;
+    --color-danger: #e78a8a;
+    --color-danger-soft: #462e35;
+    --color-action: #ffc1cc;
+    --color-action-text: #34232b;
+    --color-action-hover: #ffd2da;
+    --color-focus: #ffc1cc;
+    --color-nav: #17151a;
+    --color-nav-text: #fffaf7;
+    --color-nav-muted: #c0b6c2;
+    --color-nav-line: #39333d;
+    --color-nav-inset: #211d25;
+    --color-nav-hover: #302b35;
+    --color-nav-active: #493641;
+    --color-nav-active-text: #ffeef2;
+    --gold: #f0c47f;
+    --shadow-card: 0 12px 32px rgb(0 0 0 / 18%);
+    --shadow-raised: 0 18px 48px rgb(0 0 0 / 28%);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -24,21 +134,55 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--color-background);
+  color: var(--color-ink);
   font-family: var(--font-body);
+  font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
 }
 
 a { color: inherit; }
-
 button, a { -webkit-tap-highlight-color: transparent; }
-
-::selection { background: var(--sakura-soft); color: var(--ink); }
+::selection { background: var(--color-primary-soft); color: var(--color-ink); }
 
 :focus-visible {
-  outline: 3px solid var(--sakura);
-  outline-offset: 4px;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.workspace-main {
+  width: min(calc(100% - var(--space-2xl)), var(--page-width));
+  min-height: calc(100dvh - var(--nav-height));
+  margin: 0 auto;
+  padding: var(--space-4xl) 0 var(--space-4xl);
+}
+
+.workspace-heading { max-width: 760px; margin: 0 auto var(--space-2xl); }
+.workspace-eyebrow { margin: 0 0 var(--space-sm); color: var(--color-primary-ink); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.workspace-title { margin: 0; font-size: var(--text-h2); line-height: 1.2; letter-spacing: -0.03em; }
+.workspace-description { max-width: 650px; margin: var(--space-sm) 0 0; color: var(--color-ink-soft); font-size: var(--text-body); line-height: 1.7; }
+.workspace-empty { max-width: 760px; margin: 0 auto; padding: var(--space-3xl); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.workspace-empty-icon { display: grid; width: var(--target-min); height: var(--target-min); place-items: center; margin-bottom: var(--space-lg); border-radius: var(--radius-sm); background: var(--color-primary-soft); color: var(--color-primary-ink); }
+.workspace-empty-icon svg { width: var(--icon-lg); height: var(--icon-lg); }
+.workspace-empty h2 { margin: 0; font-size: var(--text-h3); line-height: 1.35; }
+.workspace-empty p { max-width: 600px; margin: var(--space-sm) 0 0; color: var(--color-ink-soft); font-size: var(--text-body); line-height: 1.7; }
+.workspace-retry { min-height: var(--target-min); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); margin-top: var(--space-xl); padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-action); color: var(--color-action-text); cursor: pointer; font: inherit; font-size: var(--text-body); font-weight: 750; transition: transform var(--transition-fast), filter var(--transition-fast); }
+.workspace-retry:hover { filter: brightness(1.08); }
+.workspace-retry:active { transform: scale(.98); }
+.workspace-retry svg { width: var(--icon-sm); height: var(--icon-sm); }
+.workspace-loading { max-width: 760px; margin: 0 auto; display: grid; gap: var(--space-md); }
+.workspace-skeleton { min-height: 72px; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: linear-gradient(90deg, var(--color-surface-muted), var(--color-surface), var(--color-surface-muted)); background-size: 200% 100%; animation: skeleton-shimmer 1.6s ease-in-out infinite; }
+.workspace-skeleton:first-child { min-height: 170px; }
+
+@keyframes skeleton-shimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 767px) {
+  body { padding-bottom: calc(var(--nav-mobile-height) + var(--space-xl) + env(safe-area-inset-bottom)); }
+  .workspace-main { width: min(calc(100% - var(--space-lg)), var(--page-width)); min-height: calc(100dvh - var(--nav-mobile-height)); padding: var(--space-2xl) 0; }
+  .workspace-heading { margin-bottom: var(--space-xl); }
+  .workspace-title { font-size: clamp(var(--text-h2-mobile), 7vw, var(--text-h2)); }
+  .workspace-empty { padding: var(--space-xl); border-radius: var(--radius-md); }
+  .workspace-empty h2 { font-size: var(--text-h4); }
 }
 
 @media (prefers-reduced-motion: reduce) {

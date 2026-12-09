@@ -1,10 +1,10 @@
-.footer { background: #f2f1eb; }
+.footer { background: var(--paper-warm); }
 .inner { width: min(calc(100% - 64px), var(--page-width)); min-height: 116px; margin: 0 auto; display: flex; align-items: center; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-decoration: none; }
 .brandSeal { color: var(--sakura); font-family: var(--font-display); font-size: 20px; line-height: 1; }
 .note { margin: 0; color: var(--ink-muted); font-family: var(--font-display); font-size: 14px; font-style: italic; }
 .links { display: flex; gap: 24px; margin-left: auto; }
-.links a, .copyright { color: var(--ink-muted); font-size: 11px; text-decoration: none; }
+.links a, .copyright { color: var(--ink-muted); font-size: 12px; text-decoration: none; }
 .links a:hover { color: var(--pine); }
 .copyright { white-space: nowrap; }
 

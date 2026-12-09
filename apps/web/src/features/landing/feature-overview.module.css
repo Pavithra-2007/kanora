@@ -1,14 +1,14 @@
-.section { padding: 104px 0 110px; background: #fff; }
+.section { padding: 104px 0 110px; background: var(--surface); }
 .inner { width: min(calc(100% - 64px), var(--page-width)); margin: 0 auto; }
 .headingRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
-.sideNote { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink-muted); font-size: 8px; font-weight: 700; letter-spacing: .18em; white-space: nowrap; }
+.sideNote { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; color: var(--ink-muted); font-size: 12px; font-weight: 700; letter-spacing: .18em; white-space: nowrap; }
 .sideNote i { color: var(--sakura); font-size: 16px; font-style: normal; }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 62px; border-top: 1px solid var(--line); }
 .feature { min-height: 204px; padding: 24px 34px 0 0; }
 .feature + .feature { padding-left: 34px; border-left: 1px solid var(--line); }
 .featureTop { display: flex; align-items: center; justify-content: space-between; color: var(--pine); }
 .featureTop svg { width: 34px; height: 34px; }
-.featureTop > span { color: #a3aaa3; font-size: 9px; letter-spacing: .12em; }
+.featureTop > span { color: #a3aaa3; font-size: 12px; letter-spacing: .12em; }
 .kanaIcon { font-family: var(--font-display); font-size: 34px; line-height: 1; }
 .feature h3 { margin: 25px 0 10px; color: var(--ink); font-family: var(--font-display); font-size: 22px; font-weight: 400; letter-spacing: -.025em; }
 .feature p { max-width: 310px; margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.75; }
