@@ -1,4 +1,5 @@
 import styles from './hero.module.css';
+import Link from 'next/link';
 
 function GardenIllustration() {
   return (
@@ -54,9 +55,10 @@ export function Hero() {
           <h1>Make room for <em>Japanese.</em></h1>
           <p className={styles.intro}>Build a thoughtful foundation with clear lessons, steady practice, and the culture that gives each word its place.</p>
           <div className={styles.actions}>
-            <a className={styles.primaryAction} href="#learning-path">Explore the learning path <span aria-hidden="true">↗</span></a>
-            <a className={styles.secondaryAction} href="#approach">Why KANORA</a>
+            <Link className={styles.primaryAction} href="/login">Log in <span aria-hidden="true">↗</span></Link>
+            <Link className={styles.signupAction} href="/register">Sign up</Link>
           </div>
+          <div className={styles.exploreLinks}><a className={styles.secondaryAction} href="#learning-path">Explore the learning path</a><a className={styles.secondaryAction} href="#approach">Why KANORA</a></div>
           <p className={styles.caption}><span aria-hidden="true">あ</span> A beginner-friendly place to start, one small step at a time.</p>
         </div>
         <GardenIllustration />

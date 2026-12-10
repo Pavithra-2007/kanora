@@ -1,11 +1,12 @@
 import { MessageCircle } from 'lucide-react';
 
 import { WorkspacePage } from '@/components/layout/workspace-page';
+import { ProtectedRoute } from '@/components/auth/protected-route';
 
 export const metadata = { title: 'Sakura Sensei | KANORA' };
 
 export default function SenseiPage() {
-  return (
+  return <ProtectedRoute>
     <WorkspacePage
       eyebrow="A gentle guide"
       title="Sakura Sensei"
@@ -14,5 +15,5 @@ export default function SenseiPage() {
       stateTitle="Web chat is not connected yet"
       stateDescription="The existing chat endpoint requires a signed-in user. Web authentication and chat integration will be implemented in their approved phases."
     />
-  );
+  </ProtectedRoute>;
 }

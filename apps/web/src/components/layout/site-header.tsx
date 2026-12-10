@@ -3,15 +3,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { BookOpen, Home, Languages, LogOut, MessageCircle, Pencil, UserRound } from 'lucide-react';
+import { BookOpen, Home, Languages, LogIn, LogOut, MessageCircle, Pencil, UserRound } from 'lucide-react';
 
 import { useAuth } from '@/features/auth/auth-provider';
 import styles from './site-header.module.css';
 
 const navigation = [
-  { href: '/', label: 'Home', Icon: Home },
+  { href: '/home', label: 'Home', Icon: Home },
   { href: '/lessons', label: 'Lessons', Icon: BookOpen },
   { href: '/characters', label: 'Characters', Icon: Languages },
   { href: '/practice', label: 'Practice', Icon: Pencil },
@@ -21,8 +19,9 @@ const navigation = [
 
 function NavigationItems({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
+  const items = mobile ? navigation.slice(0, 3) : navigation;
 
-  return navigation.map(({ href, label, Icon }) => {
+  return items.map(({ href, label, Icon }) => {
     const active = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
     return (
       <Link
@@ -39,21 +38,18 @@ function NavigationItems({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function SiteHeader() {
-  const { user, status, logout } = useAuth();
-  const router = useRouter();
-  const [logoutUnconfirmed, setLogoutUnconfirmed] = useState(false);
+  const { logout } = useAuth();
 
   async function handleLogout() {
     const confirmed = await logout();
-    setLogoutUnconfirmed(!confirmed);
-    router.push('/');
+    window.location.replace(confirmed ? '/' : '/?logout=unconfirmed');
   }
 
   return (
     <>
       <header className={styles.header}>
         <div className={styles.inner}>
-          <Link className={styles.brand} href="/" aria-label="KANORA home">
+          <Link className={styles.brand} href="/home" aria-label="KANORA home">
             <Image
               alt="KANORA"
               className={styles.brandLogo}
@@ -67,15 +63,29 @@ export function SiteHeader() {
             <NavigationItems />
           </nav>
           <div className={styles.headerActions}>
-            {user ? <button className={styles.accountAction} onClick={() => void handleLogout()} type="button"><LogOut aria-hidden="true" />Sign out</button>
-              : status === 'signed-out' || status === 'retry' ? <Link className={styles.accountAction} href="/login">Sign in</Link> : <span className={styles.headerNote}>A little Japanese, at your pace.</span>}
+            <button aria-label="Log out" className={styles.accountAction} onClick={() => void handleLogout()} type="button"><LogOut aria-hidden="true" /><span>Log out</span></button>
           </div>
         </div>
-        {logoutUnconfirmed ? <p className={styles.logoutNotice} role="status">You are signed out here, but the server-side logout could not be confirmed.</p> : null}
       </header>
       <nav className={styles.mobileNav} aria-label="Main navigation">
         <NavigationItems mobile />
       </nav>
     </>
+  );
+}
+
+export function PublicHeader() {
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link className={styles.brand} href="/" aria-label="KANORA home">
+          <Image alt="KANORA" className={styles.brandLogo} height={64} priority src="/brand/kanora-logo-dark.webp" width={128} />
+        </Link>
+        <nav className={styles.publicActions} aria-label="Account">
+          <Link className={styles.publicLogin} href="/login"><LogIn aria-hidden="true" />Log in</Link>
+          <Link className={styles.publicSignup} href="/register">Sign up</Link>
+        </nav>
+      </div>
+    </header>
   );
 }

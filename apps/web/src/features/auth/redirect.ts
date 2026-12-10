@@ -8,3 +8,8 @@ export function safeNextPath(value: string | null) {
     return '/';
   }
 }
+
+export function getPostAuthDestination(value: string | null) {
+  const safePath = safeNextPath(value);
+  return safePath === '/' ? '/home' : safePath;
+}

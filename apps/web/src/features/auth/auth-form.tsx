@@ -5,7 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
-import { safeNextPath } from './redirect';
+import { getPostAuthDestination, safeNextPath } from './redirect';
 import { useAuth } from './auth-provider';
 import styles from './auth-form.module.css';
 
@@ -43,7 +43,7 @@ export function AuthForm({ kind, nextPath }: { kind: 'login' | 'register'; nextP
     try {
       if (register) await createAccount({ name: name.trim(), email: email.trim(), password });
       else await login({ email: email.trim(), password });
-      router.replace(safeNextPath(nextPath) === '/' ? '/lessons' : safeNextPath(nextPath));
+      router.replace(getPostAuthDestination(nextPath));
       router.refresh();
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Please check your details and try again.');
