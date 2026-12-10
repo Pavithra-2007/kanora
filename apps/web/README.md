@@ -12,7 +12,9 @@ Copy-Item apps/web/.env.example apps/web/.env.local
 npm run web:dev
 ```
 
-Open `http://localhost:3000`. `NEXT_PUBLIC_API_URL` is a public API origin, not a secret. The landing page is static and does not call the backend. The centralized API client is prepared for future integration but is not connected to website features in this phase.
+Set `KANORA_API_URL` to the server-side Express API base URL (for local development, `http://localhost:4000/api`) and `KANORA_WEB_ORIGIN` to `http://localhost:3000` in `apps/web/.env.local`. These settings are read only by the Next.js server. The browser uses same-origin `/api` routes.
+
+Open `http://localhost:3000`. Login and registration use the Express auth endpoints through same-origin Next.js route handlers. The refresh token is stored in an HttpOnly cookie; the access token stays in browser memory.
 
 ## Checks
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Noto_Sans_JP, Nunito_Sans } from 'next/font/google';
 
 import { SiteHeader } from '@/components/layout/site-header';
+import { AuthProvider } from '@/features/auth/auth-provider';
 
 import './globals.css';
 
@@ -29,8 +30,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${notoSansJp.variable} ${nunitoSans.variable}`}>
+        <AuthProvider>
         <SiteHeader />
         {children}
+        </AuthProvider>
       </body>
     </html>
   );
