@@ -6,7 +6,7 @@ const authPaths = new Set(['/login', '/register']);
 
 export function getRouteDecision(status: AuthStatus, pathname: string): RouteDecision {
   if (status === 'restoring') return 'loading';
-  if (status === 'retry') return authPaths.has(pathname) ? 'show-public' : 'retry';
+  if (status === 'retry') return publicPaths.has(pathname) ? 'show-public' : 'retry';
   if (status === 'signed-in') return publicPaths.has(pathname) ? 'redirect-home' : 'show-authenticated';
   if (pathname === '/') return 'show-public';
   if (authPaths.has(pathname)) return 'show-public';

@@ -64,13 +64,41 @@ describe('web auth route adapters', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('treats a missing refresh cookie as signed out without requiring configuration or calling the backend', async () => {
+    vi.stubEnv('KANORA_WEB_ORIGIN', '');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await handleRefresh(authRequest('/api/auth/refresh'));
+    const body = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(body.error.code).toBe('INVALID_SESSION');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('clears an expired refresh cookie and returns the signed-out response', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(
+      { error: { code: 'INVALID_SESSION', message: 'Your session has expired.' } },
+      { status: 401 },
+    )));
+    const headers = { ...goodHeaders, Cookie: 'kanora_web_refresh=expired-token' };
+    const response = await handleRefresh(authRequest('/api/auth/refresh', headers));
+    const body = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(body.error.code).toBe('INVALID_SESSION');
+    expect(response.headers.get('set-cookie')).toContain('Max-Age=0');
+  });
+
   it.each([
     ['login', (request: Request) => handleCredentialAuth(request, 'login'), '/api/auth/login', 'POST'],
     ['register', (request: Request) => handleCredentialAuth(request, 'register'), '/api/auth/register', 'POST'],
     ['refresh', handleRefresh, '/api/auth/refresh', 'POST'],
     ['logout', handleLogout, '/api/auth/refresh', 'DELETE'],
   ] as const)('rejects a missing Origin on %s', async (_label, handler, path, method) => {
-    const headers = { ...goodHeaders };
+    const headers: Record<string, string> = { ...goodHeaders };
+    if (_label === 'refresh') headers.Cookie = 'kanora_web_refresh=refresh-token-for-csrf-test';
     delete (headers as Partial<typeof goodHeaders>).Origin;
     const response = await handler(authRequest(path, headers, '{}', method));
     expect(response.status).toBe(403);

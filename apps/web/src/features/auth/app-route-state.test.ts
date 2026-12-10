@@ -36,7 +36,12 @@ describe('authenticated app route decisions', () => {
 
   it('renders public auth forms after a restore network failure, but retries elsewhere', () => {
     expect(getRouteDecision('retry', '/login')).toBe('show-public');
-    expect(getRouteDecision('retry', '/')).toBe('retry');
+    expect(getRouteDecision('retry', '/register')).toBe('show-public');
+    expect(getRouteDecision('retry', '/')).toBe('show-public');
     expect(getRouteDecision('retry', '/profile')).toBe('retry');
+  });
+
+  it('keeps a failed restore from replacing the landing page with an error', () => {
+    expect(getRouteDecision('retry', '/')).toBe('show-public');
   });
 });

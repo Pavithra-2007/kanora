@@ -46,10 +46,10 @@ export async function handleCredentialAuth(request: Request, path: 'login' | 're
 }
 
 export async function handleRefresh(request: Request) {
-  const csrf = csrfFailure(request);
-  if (csrf) return authJson(403, { error: { code: 'CSRF_REJECTED', message: csrf } });
   const refreshToken = readRefreshCookie(request);
   if (!refreshToken) return authJson(401, { error: { code: 'INVALID_SESSION', message: 'Your session has expired. Please sign in again.' } });
+  const csrf = csrfFailure(request);
+  if (csrf) return authJson(403, { error: { code: 'CSRF_REJECTED', message: csrf } });
 
   let upstream: Response;
   try {
