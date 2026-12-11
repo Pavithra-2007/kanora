@@ -5,6 +5,7 @@ import { AppShell } from '@/components/auth/app-shell';
 import { AuthProvider } from '@/features/auth/auth-provider';
 
 import './globals.css';
+import '@/features/workspace/workspace.css';
 
 const notoSansJp = Noto_Sans_JP({
   variable: '--font-noto-sans-jp',
