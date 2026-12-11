@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dailyPhrases, getBasicKana, getDailyPhraseIndex, getKanaQuestion } from './content';
+import { dailyPhrases, getBasicKana, getDailyPhraseIndex, getKanaGridRows, getKanaQuestion } from './content';
 
 describe('workspace learning content', () => {
   it('rotates the phrase of the day by calendar date', () => {
@@ -12,6 +12,14 @@ describe('workspace learning content', () => {
   it('provides 46 basic kana characters for each kana script', () => {
     expect(getBasicKana('hiragana')).toHaveLength(46);
     expect(getBasicKana('katakana')).toHaveLength(46);
+  });
+
+  it('preserves the empty vowel positions in the y and w kana rows', () => {
+    for (const script of ['hiragana', 'katakana'] as const) {
+      const rows = getKanaGridRows(script);
+      expect(rows[7].map((item) => item?.romaji ?? '')).toEqual(['ya', '', 'yu', '', 'yo']);
+      expect(rows[9].map((item) => item?.romaji ?? '')).toEqual(['wa', '', '', '', 'o']);
+    }
   });
 
   it('creates a recognition question with the correct choice and three distractors', () => {

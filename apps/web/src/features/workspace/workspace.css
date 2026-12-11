@@ -139,3 +139,31 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) { .kana-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+
+/* Characters page: one centered reading column and a consistent kana matrix. */
+.characters-page.workspace-main { width: min(calc(100% - var(--space-2xl)), 920px); }
+.characters-page > .workspace-heading,
+.characters-page > .characters-tabs,
+.characters-page > .characters-panel { width: 100%; max-width: 880px; margin-inline: auto; }
+.characters-page > .workspace-heading { margin-bottom: 0; }
+.characters-tabs { justify-content: flex-start; border-color: transparent; background: var(--color-surface-muted); }
+.characters-tabs .content-tab { color: var(--color-ink-soft); transition: color var(--transition-fast), background var(--transition-fast); }
+.characters-tabs .content-tab[aria-selected="true"] { background: var(--color-primary); color: var(--color-action-text); box-shadow: 0 2px 8px rgb(48 37 47 / 10%); }
+.characters-tabs .content-tab:not([aria-selected="true"]):hover { background: var(--color-primary-soft); color: var(--color-primary-ink); }
+.characters-panel { min-width: 0; }
+.characters-panel:focus { outline: none; }
+.characters-panel:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-md); }
+.characters-panel .content-intro { margin-bottom: 0; }
+.characters-page .kana-grid-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.4vw, var(--space-sm)); margin-top: var(--space-md); }
+.characters-page .kana-cell { min-height: 88px; gap: var(--space-xs); border-color: transparent; border-radius: var(--radius-md); background: var(--color-surface-muted); box-shadow: none; transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast); }
+.characters-page .kana-cell:hover { border-color: var(--color-primary-soft); background: var(--color-surface); transform: translateY(-1px); }
+.characters-page .kana-cell > span { color: var(--color-ink); }
+.characters-page .kana-cell small { color: var(--color-ink-soft); font-size: 14px; font-weight: 650; line-height: 1.3; }
+.characters-page .kana-cell small + small { font-size: 12px; font-weight: 500; }
+.characters-page .kana-grid-gap { min-width: 0; min-height: 1px; }
+.characters-page .kanji-grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+
+@media (max-width: 767px) {
+  .characters-page.workspace-main { width: min(calc(100% - var(--space-lg)), 920px); }
+  .characters-page .kana-cell { min-height: 76px; border-radius: var(--radius-sm); }
+}

@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, Check, ChevronRight, LockKeyhole, MessageCircle, 
 
 import { apiRequest, ApiRequestError } from '@/services/api-client';
 import { useAuth } from '@/features/auth/auth-provider';
-import { dailyPhrases, getBasicKana, getDailyPhraseIndex, getKanaQuestion, jlptLevels, starterKanji } from './content';
+import { dailyPhrases, getDailyPhraseIndex, getKanaGridRows, getKanaQuestion, jlptLevels, starterKanji } from './content';
 
 const subscribeToDailyPhrase = () => () => undefined;
 
@@ -169,17 +169,21 @@ export function LessonsScreen() {
 
 export function CharactersScreen() {
   const [script, setScript] = useState<'hiragana' | 'katakana' | 'kanji'>('hiragana');
-  const kana = useMemo(() => script === 'kanji' ? [] : getBasicKana(script), [script]);
-  return <PageFrame>
+  const kanaRows = useMemo(() => script === 'kanji' ? [] : getKanaGridRows(script), [script]);
+  return <main className="workspace-main workspace-content characters-page">
     <PageHeading title="Characters" subtitle="Learn to recognise and read Japanese writing." />
-    <div className="content-tabs" role="tablist" aria-label="Writing systems">
-      {(['hiragana', 'katakana', 'kanji'] as const).map((item) => <button aria-selected={script === item} className="content-tab" key={item} onClick={() => setScript(item)} role="tab" type="button">{item[0].toUpperCase() + item.slice(1)}</button>)}
+    <div className="content-tabs characters-tabs" role="tablist" aria-label="Writing systems">
+      {(['hiragana', 'katakana', 'kanji'] as const).map((item) => <button aria-selected={script === item} aria-controls="characters-panel" className="content-tab" id={`characters-tab-${item}`} key={item} onClick={() => setScript(item)} role="tab" type="button">{item[0].toUpperCase() + item.slice(1)}</button>)}
     </div>
-    {script === 'kanji' ? <section className="content-section"><p className="content-intro">Characters that carry meaning.</p><div className="kana-grid kanji-grid">{starterKanji.map((item) => <article className="kana-cell" key={item.character}><span lang="ja">{item.character}</span><small>{item.meaning}</small></article>)}</div></section> : <section className="content-section">
-      <p className="content-intro">{script === 'hiragana' ? 'Used for native words and grammar.' : 'Used mostly for borrowed words and foreign names.'}</p>
-      <div className="kana-grid" aria-label={`${script} basic characters`}>{kana.map((item) => <article className="kana-cell" key={item.character}><span lang="ja">{item.character}</span><small>{item.romaji}</small>{item.note ? <small>{item.note}</small> : null}</article>)}</div>
-    </section>}
-  </PageFrame>;
+    <section aria-labelledby={`characters-tab-${script}`} className="content-section characters-panel" id="characters-panel" role="tabpanel" tabIndex={0}>
+      <p className="content-intro">{script === 'kanji' ? 'Characters that carry meaning.' : script === 'hiragana' ? 'Used for native words and grammar.' : 'Used mostly for borrowed words and foreign names.'}</p>
+      {script === 'kanji' ? <div className="kana-grid kanji-grid">{starterKanji.map((item) => <article className="kana-cell" key={item.character}><span lang="ja">{item.character}</span><small>{item.meaning}</small></article>)}</div> : <div className="kana-grid kana-grid-five" aria-label={`${script} basic characters`}>
+        {kanaRows.flatMap((row, rowIndex) => row.map((item, columnIndex) => item
+          ? <article className="kana-cell" key={`${rowIndex}-${columnIndex}-${item.character}`}><span lang="ja">{item.character}</span><small>{item.romaji}</small>{item.note ? <small>{item.note}</small> : null}</article>
+          : <span aria-hidden="true" className="kana-grid-gap" key={`${rowIndex}-${columnIndex}`} />))}
+      </div>}
+    </section>
+  </main>;
 }
 
 export function PracticeScreen() {

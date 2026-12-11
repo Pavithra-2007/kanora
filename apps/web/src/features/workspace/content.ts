@@ -35,14 +35,16 @@ const kanaRows: { hiragana: string[]; katakana: string[]; romaji: string[] }[] =
   { hiragana: ['ん'], katakana: ['ン'], romaji: ['n'] },
 ];
 
+export function getKanaGridRows(script: 'hiragana' | 'katakana'): (KanaCharacter | null)[][] {
+  return kanaRows.map((row) => row[script].map((character, index) => character ? ({
+    character,
+    romaji: row.romaji[index],
+    ...(character === 'を' || character === 'ヲ' ? { note: 'also read as wo' } : {}),
+  }) : null));
+}
+
 export function getBasicKana(script: 'hiragana' | 'katakana'): KanaCharacter[] {
-  return kanaRows.flatMap((row) => row[script]
-    .map((character, index) => ({
-      character,
-      romaji: row.romaji[index],
-      ...(character === 'を' || character === 'ヲ' ? { note: 'also read as wo' } : {}),
-    }))
-    .filter((item): item is KanaCharacter => Boolean(item.character)));
+  return getKanaGridRows(script).flatMap((row) => row.filter((item): item is KanaCharacter => item !== null));
 }
 
 export const starterKanji = [
