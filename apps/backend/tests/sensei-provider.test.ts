@@ -16,8 +16,7 @@ test('Groq request sends all conversation turns and only supported response opti
   assert.equal(request.model, 'openai/gpt-oss-20b');
   assert.deepEqual(request.reasoning, { effort: 'low' });
   assert.equal(request.max_output_tokens, 1_600);
-  assert.equal(request.include_reasoning, false);
-  for (const unsupported of ['previous_response_id', 'store', 'truncation', 'include', 'safety_identifier', 'prompt_cache_key', 'prompt']) {
+  for (const unsupported of ['previous_response_id', 'store', 'truncation', 'include', 'include_reasoning', 'safety_identifier', 'prompt_cache_key', 'prompt']) {
     assert.equal(unsupported in request, false, `${unsupported} must not be sent to Groq`);
   }
 });

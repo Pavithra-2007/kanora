@@ -21,7 +21,6 @@ export function buildGroqRequest(input: {
     stream: false,
     max_output_tokens: 1_600,
     reasoning: { effort: 'low' },
-    include_reasoning: false,
   };
 }
 
@@ -33,7 +32,9 @@ export function getGroqError(error: unknown): ApiError {
   const status = error instanceof APIError ? error.status : undefined;
   const name = error instanceof Error ? error.name : 'UnknownError';
   const code = error instanceof APIError && typeof error.code === 'string' ? error.code : undefined;
-  console.warn('[sensei] Groq request failed', { name, status, code });
+  const providerType = error instanceof APIError ? error.type : undefined;
+  const providerParam = error instanceof APIError ? error.param : undefined;
+  console.warn('[sensei] Groq request failed', { name, status, code, type: providerType, param: providerParam });
 
   if (error instanceof APIConnectionTimeoutError) {
     return new ApiError(504, 'AI_TIMEOUT', 'Sakura took too long to respond. Please try again.');
