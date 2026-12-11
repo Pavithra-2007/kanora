@@ -3,6 +3,7 @@ export { AppDivider } from './AppDivider';
 export { AppHeader, type AppHeaderProps } from './AppHeader';
 export { AppBackButton, type AppBackButtonProps } from './AppBackButton';
 export { AuthBrandLogo } from './AuthBrandLogo';
+export { TransparentBrandLogo } from './TransparentBrandLogo';
 export { AuthPageHeader } from './AuthPageHeader';
 export { AuthGlassPanel } from './AuthAtmosphere';
 export { AuthScreenShell } from './AuthScreenShell';

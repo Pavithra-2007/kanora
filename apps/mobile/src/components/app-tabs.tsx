@@ -41,18 +41,13 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }} md={{ default: 'task_alt', selected: 'task_alt' }} />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="sensei">
-        <NativeTabs.Trigger.Label>Sensei</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'sparkles', selected: 'sparkles' }} md={{ default: 'auto_awesome', selected: 'auto_awesome' }} />
+      <NativeTabs.Trigger name="more">
+        <NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }} md={{ default: 'more_horiz', selected: 'more_horiz' }} />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
-          md={{ default: 'account_circle', selected: 'account_circle' }}
-        />
-      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="sensei" hidden />
+      <NativeTabs.Trigger name="profile" hidden />
     </NativeTabs>
   );
 }
