@@ -79,10 +79,10 @@ export default function HomeScreen() {
         <View style={styles.pathHeading}>
           <View style={styles.lessonCopy}>
             <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>YOUR LEARNING PATH</AppText>
-            <AppText variant="heading2">{hasCompletedLesson ? 'Continue learning' : 'Start your first lesson'}</AppText>
-            {firstIncomplete ? <AppText variant="bodySmall" tone={theme.secondaryText}>Your next stop: {firstIncomplete.title}</AppText> : <AppText variant="bodySmall" tone={theme.secondaryText}>Your kana foundations are complete.</AppText>}
+            <AppText variant="heading2">{firstIncomplete ? (hasCompletedLesson ? 'Continue learning' : 'Start your first lesson') : progress.hiragana.quizPassed ? 'Kana foundations complete' : 'Hiragana units complete'}</AppText>
+            {firstIncomplete ? <AppText variant="bodySmall" tone={theme.secondaryText}>Your next stop: {firstIncomplete.title}</AppText> : progress.hiragana.quizPassed ? <AppText variant="bodySmall" tone={theme.secondaryText}>Your Hiragana and Katakana units are complete.</AppText> : <AppText variant="bodySmall" tone={theme.secondaryText}>Pass the Hiragana quiz to unlock the Katakana path.</AppText>}
           </View>
-          {firstIncomplete ? <Link href={{ pathname: '/kana/[script]/lesson', params: { script: firstIncomplete.script, unitId: firstIncomplete.id } }} asChild><AppButton label={hasCompletedLesson ? 'Continue' : 'Start'} style={styles.mainAction} /></Link> : <Link href="/(tabs)/lessons" asChild><AppButton label="Explore lessons" style={styles.mainAction} /></Link>}
+          {firstIncomplete ? <Link href={{ pathname: '/kana/[script]/lesson', params: { script: firstIncomplete.script, unitId: firstIncomplete.id } }} asChild><AppButton label={hasCompletedLesson ? 'Continue' : 'Start'} style={styles.mainAction} /></Link> : progress.hiragana.quizPassed ? <Link href="/(tabs)/lessons" asChild><AppButton label="Explore lessons" style={styles.mainAction} /></Link> : <Link href={{ pathname: '/kana/[script]/quiz', params: { script: 'hiragana' } }} asChild><AppButton label="Start Hiragana quiz" style={styles.mainAction} /></Link>}
         </View>
         <View style={styles.pathTracks}>
           <LessonTrack title="Hiragana" units={hiraganaMicroLessons} progress={progress.hiragana.unitProgress} activeUnit={firstIncomplete?.script === 'hiragana' ? firstIncomplete.id : undefined} />
