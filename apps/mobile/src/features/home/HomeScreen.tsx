@@ -62,32 +62,32 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      {Platform.OS !== 'web' ? <View style={styles.brandRow}><TransparentBrandLogo maxWidth={144} style={styles.brandLogo} /></View> : null}
+      <View style={styles.homeHeader}>
+        {Platform.OS !== 'web' ? <TransparentBrandLogo maxWidth={144} style={styles.brandLogo} /> : <View />}
+        <View style={styles.headerActions}>
+          <HeaderAction href="/(tabs)/sensei" label="Open Sakura Sensei" icon={{ ios: 'bubble.left.and.bubble.right', android: 'forum', web: 'forum' }} />
+          <HeaderAction href="/(tabs)/profile" label="Open profile" icon={{ ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' }} />
+        </View>
+      </View>
 
       <View style={styles.greeting}>
         <AppText variant="heading1" style={styles.greetingTitle}>{fullName ? `おかえりなさい, ${fullName}` : 'おかえりなさい'}</AppText>
         <AppText variant="bodyMedium" tone={theme.secondaryText}>One small step today is enough.</AppText>
       </View>
 
-      <AppCard variant="flat" style={[styles.lessonCard, { backgroundColor: theme.primarySoft }]}>
-        <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>YOUR LEARNING PATH</AppText>
-        {firstIncomplete ? <>
-          <AppText variant="heading2">{hasCompletedLesson ? 'Continue learning' : 'Start your first lesson'}</AppText>
-          <View style={styles.lessonPreview}>
-            <View style={[styles.kanaBadge, { backgroundColor: theme.surface }]}><AppText variant="display" tone={theme.primaryDark}>{firstIncomplete.characters[0]?.character ?? 'あ'}</AppText></View>
-            <View style={styles.lessonCopy}>
-              <AppText variant="bodyLarge" style={styles.lessonTitle}>{firstIncomplete.title}</AppText>
-              <AppText variant="bodySmall" tone={theme.secondaryText}>{firstIncomplete.script === 'hiragana' ? 'Hiragana' : 'Katakana'} · Unit {firstIncomplete.order} of 10</AppText>
-            </View>
+      <AppCard style={styles.pathCard}>
+        <View style={styles.pathHeading}>
+          <View style={styles.lessonCopy}>
+            <AppText variant="caption" tone={theme.primaryDark} style={styles.eyebrow}>YOUR LEARNING PATH</AppText>
+            <AppText variant="heading2">{hasCompletedLesson ? 'Continue learning' : 'Start your first lesson'}</AppText>
+            {firstIncomplete ? <AppText variant="bodySmall" tone={theme.secondaryText}>Your next stop: {firstIncomplete.title}</AppText> : <AppText variant="bodySmall" tone={theme.secondaryText}>Your kana foundations are complete.</AppText>}
           </View>
-          <Link href={{ pathname: '/kana/[script]/lesson', params: { script: firstIncomplete.script, unitId: firstIncomplete.id } }} asChild>
-            <AppButton label={hasCompletedLesson ? 'Continue' : 'Start'} style={styles.mainAction} />
-          </Link>
-        </> : <>
-          <AppText variant="heading2">Kana foundations complete</AppText>
-          <AppText variant="bodySmall" tone={theme.secondaryText}>Your Hiragana and Katakana units are complete. Continue with the N5 learning path.</AppText>
-          <Link href="/(tabs)/lessons" asChild><AppButton label="Explore lessons" style={styles.mainAction} /></Link>
-        </>}
+          {firstIncomplete ? <Link href={{ pathname: '/kana/[script]/lesson', params: { script: firstIncomplete.script, unitId: firstIncomplete.id } }} asChild><AppButton label={hasCompletedLesson ? 'Continue' : 'Start'} style={styles.mainAction} /></Link> : <Link href="/(tabs)/lessons" asChild><AppButton label="Explore lessons" style={styles.mainAction} /></Link>}
+        </View>
+        <View style={styles.pathTracks}>
+          <LessonTrack title="Hiragana" units={hiraganaMicroLessons} progress={progress.hiragana.unitProgress} activeUnit={firstIncomplete?.script === 'hiragana' ? firstIncomplete.id : undefined} />
+          <LessonTrack title="Katakana" units={katakanaMicroLessons} progress={progress.katakana.unitProgress} activeUnit={firstIncomplete?.script === 'katakana' ? firstIncomplete.id : undefined} locked={!progress.hiragana.quizPassed} />
+        </View>
       </AppCard>
 
       <AppCard style={styles.goalCard}>
@@ -144,6 +144,51 @@ function Shortcut({ href, label, icon }: { href: Href; label: string; icon: Comp
   </Pressable></Link>;
 }
 
+function HeaderAction({ href, label, icon }: { href: Href; label: string; icon: ComponentProps<typeof SymbolView>['name'] }) {
+  const theme = useAppTheme();
+  return <Link href={href} asChild><Pressable accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => [styles.headerAction, { backgroundColor: theme.surface, borderColor: theme.border }, pressed && styles.pressed]}>
+    <SymbolView name={icon} size={22} tintColor={theme.primaryDark} />
+  </Pressable></Link>;
+}
+
+function LessonTrack({
+  title,
+  units,
+  progress,
+  activeUnit,
+  locked = false,
+}: {
+  title: string;
+  units: MicroLessonUnit[];
+  progress: Record<string, { completed?: boolean }>;
+  activeUnit?: string;
+  locked?: boolean;
+}) {
+  const theme = useAppTheme();
+  return <View style={styles.track}>
+    <AppText variant="bodySmall" tone={theme.primaryDark} style={styles.trackTitle}>{title}</AppText>
+    {units.map((lesson) => {
+      const completed = progress[lesson.id]?.completed ?? false;
+      const current = !locked && !completed && lesson.id === activeUnit;
+      const label = completed ? `${title} unit ${lesson.order}, ${lesson.title}, completed` : current ? `${title} unit ${lesson.order}, ${lesson.title}, start` : `${title} unit ${lesson.order}, locked`;
+      const node = <View style={[styles.pathNode, { borderColor: completed ? theme.success : current ? theme.primary : theme.border, backgroundColor: completed ? theme.success : current ? theme.primarySoft : theme.surfaceSecondary }, !current && !completed && styles.lockedNode]}>
+        {completed ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={18} tintColor="#FFFFFF" /> : current ? <AppText variant="caption" tone={theme.primaryDark} style={styles.startLabel}>Start</AppText> : <SymbolView name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={15} tintColor={theme.secondaryText} />}
+      </View>;
+      return <View key={`${title}-${lesson.id}`} style={styles.pathStep}>
+        <View style={styles.nodeColumn}>
+          {completed || current ? <Link href={{ pathname: '/kana/[script]/lesson', params: { script: lesson.script, unitId: lesson.id } }} asChild><Pressable accessibilityRole="link" accessibilityLabel={label} style={styles.nodePressable}>{node}</Pressable></Link> : node}
+          {lesson.order < units.length ? <View style={[styles.pathLine, { backgroundColor: completed ? theme.success : theme.border }]} /> : null}
+        </View>
+        <View style={styles.stepCopy}>
+          <AppText variant="bodySmall" tone={locked ? theme.secondaryText : theme.text} style={styles.stepTitle}>{lesson.title}</AppText>
+          <AppText variant="caption" tone={theme.secondaryText}>Unit {lesson.order} of {units.length}{completed ? ' · Complete' : current ? ' · Up next' : locked ? ' · Locked' : ''}</AppText>
+        </View>
+      </View>;
+    })}
+    {locked ? <AppText variant="caption" tone={theme.secondaryText}>Complete the Hiragana quiz to unlock this path.</AppText> : null}
+  </View>;
+}
+
 function getFirstIncompleteUnit(progress: ReturnType<typeof useKanaProgressStore.getState>['progress']): MicroLessonUnit | null {
   const nextHiragana = hiraganaMicroLessons.find((lesson) => !progress.hiragana.unitProgress[lesson.id]?.completed);
   if (nextHiragana) return nextHiragana;
@@ -164,17 +209,32 @@ function getCurrentStreak(completedDates: Set<string>, today: Date) {
 
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 800, alignSelf: 'center', paddingTop: Spacing.sm, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
-  brandRow: { height: 54, alignItems: 'flex-start', justifyContent: 'center' },
+  homeHeader: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brandLogo: { width: 132, height: 54, alignSelf: 'flex-start' },
+  headerActions: { flexDirection: 'row', gap: Spacing.xs },
+  headerAction: { width: 48, height: 48, borderWidth: 1, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center' },
   greeting: { gap: Spacing.xxs, paddingVertical: Spacing.xs },
   greetingTitle: { fontSize: 29, lineHeight: 38 },
-  lessonCard: { gap: Spacing.md, borderRadius: BorderRadius.lg, padding: Spacing.lg },
+  pathCard: { gap: Spacing.lg, borderRadius: BorderRadius.lg, padding: Spacing.lg },
+  pathHeading: { gap: Spacing.md },
+  pathTracks: { gap: Spacing.lg },
+  track: { gap: Spacing.xs },
+  trackTitle: { fontWeight: '700', marginBottom: Spacing.xs },
+  pathStep: { minHeight: 48, flexDirection: 'row', alignItems: 'stretch', gap: Spacing.md },
+  nodeColumn: { width: 48, alignItems: 'center' },
+  nodePressable: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  pathNode: { minWidth: 42, minHeight: 42, borderWidth: 1, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  lockedNode: { opacity: 0.84 },
+  startLabel: { fontWeight: '800', fontSize: 11 },
+  pathLine: { width: 2, flex: 1, minHeight: 8 },
+  stepCopy: { flex: 1, justifyContent: 'center', gap: 1, paddingVertical: Spacing.xxs },
+  stepTitle: { fontWeight: '600' },
   eyebrow: { fontWeight: '700', letterSpacing: 0.8 },
   lessonPreview: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.xs },
   kanaBadge: { width: 58, height: 58, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },
   lessonCopy: { flex: 1, gap: Spacing.xxs },
   lessonTitle: { fontWeight: '700' },
-  mainAction: { minHeight: 48, borderRadius: BorderRadius.pill, alignSelf: 'flex-start' },
+  mainAction: { minHeight: 48, borderRadius: BorderRadius.pill, width: '100%' },
   goalCard: { gap: Spacing.md, borderRadius: BorderRadius.lg, padding: Spacing.lg },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   iconBadge: { width: 42, height: 42, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },

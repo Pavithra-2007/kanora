@@ -5,7 +5,7 @@ import { TabList, TabSlot, Tabs, TabTrigger } from 'expo-router/ui';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, TransparentBrandLogo } from '@/components/common';
+import { TransparentBrandLogo } from '@/components/common';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAppTheme } from '@/theme';
 
@@ -14,7 +14,6 @@ const routes = [
   { name: 'lessons', href: '/(tabs)/lessons', label: 'Lessons', path: '/lessons', icon: { ios: 'book.fill', android: 'school', web: 'school' } },
   { name: 'characters', href: '/(tabs)/characters', label: 'Characters', path: '/characters', icon: { ios: 'character.book.closed', android: 'translate', web: 'translate' } },
   { name: 'practice', href: '/(tabs)/practice', label: 'Practice', path: '/practice', icon: { ios: 'checkmark.circle.fill', android: 'task_alt', web: 'task_alt' } },
-  { name: 'more', href: '/(tabs)/more', label: 'More', path: '/more', icon: { ios: 'ellipsis.circle.fill', android: 'more_horiz', web: 'more_horiz' } },
 ] as const;
 
 export default function AppTabs() {
@@ -38,11 +37,11 @@ export default function AppTabs() {
                 name={route.name}
                 href={route.href as Href}
                 accessibilityRole="tab"
+                accessibilityLabel={route.label}
                 accessibilityState={{ selected: focused }}
                 style={({ pressed }) => StyleSheet.flatten([styles.navButton, pressed && styles.pressed])}>
                 <View style={[styles.activePill, { backgroundColor: focused ? theme.primarySoft : 'transparent' }]}>
-                  <SymbolView name={route.icon} size={19} tintColor={focused ? theme.primaryDark : theme.secondaryText} />
-                  <AppText variant="caption" numberOfLines={1} tone={focused ? theme.primaryDark : theme.secondaryText} style={styles.navLabel}>{route.label}</AppText>
+                  <SymbolView name={route.icon} size={22} tintColor={focused ? theme.primaryDark : theme.secondaryText} />
                 </View>
               </TabTrigger>
             );
@@ -64,7 +63,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    minHeight: 72,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
@@ -73,8 +72,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     zIndex: 20,
   },
-  navButton: { flex: 1, minWidth: 0, minHeight: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
-  activePill: { width: '100%', minHeight: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
-  navLabel: { fontWeight: '700', fontSize: 11, lineHeight: 14, textAlign: 'center' },
+  navButton: { flex: 1, minWidth: 0, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  activePill: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
 });
