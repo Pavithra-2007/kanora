@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, Check, ChevronRight, LockKeyhole, MessageCircle, 
 
 import { apiRequest, ApiRequestError } from '@/services/api-client';
 import { useAuth } from '@/features/auth/auth-provider';
-import { dailyPhrases, getDailyPhraseIndex, getKanaGridRows, getKanaQuestion, jlptLevels, starterKanji } from './content';
+import { dailyPhrases, getDailyPhraseIndex, getKanaGridRows, getKanaQuestion, jlptLevels, kanjiCategories, kanaToHepburn } from './content';
 
 const subscribeToDailyPhrase = () => () => undefined;
 
@@ -169,19 +169,40 @@ export function LessonsScreen() {
 
 export function CharactersScreen() {
   const [script, setScript] = useState<'hiragana' | 'katakana' | 'kanji'>('hiragana');
+  const [selectedKanji, setSelectedKanji] = useState<string | null>(null);
   const kanaRows = useMemo(() => script === 'kanji' ? [] : getKanaGridRows(script), [script]);
   return <main className="workspace-main workspace-content characters-page">
     <PageHeading title="Characters" subtitle="Learn to recognise and read Japanese writing." />
     <div className="content-tabs characters-tabs" role="tablist" aria-label="Writing systems">
-      {(['hiragana', 'katakana', 'kanji'] as const).map((item) => <button aria-selected={script === item} aria-controls="characters-panel" className="content-tab" id={`characters-tab-${item}`} key={item} onClick={() => setScript(item)} role="tab" type="button">{item[0].toUpperCase() + item.slice(1)}</button>)}
+      {(['hiragana', 'katakana', 'kanji'] as const).map((item) => <button aria-selected={script === item} aria-controls="characters-panel" className="content-tab" id={`characters-tab-${item}`} key={item} onClick={() => { setScript(item); if (item !== 'kanji') setSelectedKanji(null); }} role="tab" type="button">{item[0].toUpperCase() + item.slice(1)}</button>)}
     </div>
     <section aria-labelledby={`characters-tab-${script}`} className="content-section characters-panel" id="characters-panel" role="tabpanel" tabIndex={0}>
-      <p className="content-intro">{script === 'kanji' ? 'Characters that carry meaning.' : script === 'hiragana' ? 'Used for native words and grammar.' : 'Used mostly for borrowed words and foreign names.'}</p>
-      {script === 'kanji' ? <div className="kana-grid kanji-grid">{starterKanji.map((item) => <article className="kana-cell" key={item.character}><span lang="ja">{item.character}</span><small>{item.meaning}</small></article>)}</div> : <div className="kana-grid kana-grid-five" aria-label={`${script} basic characters`}>
+      {script === 'kanji' ? <>
+        <p className="content-intro">Characters that carry meaning.</p>
+        <div className="kanji-categories">{kanjiCategories.map(({ category, entries }) => <section aria-labelledby={`kanji-category-${category}`} className="kanji-category" key={category}>
+          <h2 id={`kanji-category-${category}`}>{category}</h2>
+          <div className="kana-grid kanji-grid" aria-label={`${category} kanji`}>
+            {entries.map((entry) => <button aria-controls={selectedKanji === entry.character ? 'kanji-details' : undefined} aria-expanded={selectedKanji === entry.character} aria-pressed={selectedKanji === entry.character} className={`kana-cell kanji-cell${selectedKanji === entry.character ? ' is-selected' : ''}`} key={entry.character} onClick={() => setSelectedKanji((current) => current === entry.character ? null : entry.character)} type="button">
+              <span lang="ja">{entry.character}</span><small>{entry.meaning}</small>
+            </button>)}
+          </div>
+          {entries.filter((entry) => entry.character === selectedKanji).map((entry) => <article className="kanji-details" id="kanji-details" key={entry.character}>
+            <div className="kanji-details-heading"><span className="kanji-detail-character" lang="ja">{entry.character}</span><div><p className="kanji-category-label">{category}</p><h3>{entry.meaning}</h3></div></div>
+            <dl className="kanji-reading-list">
+              <div><dt>On</dt><dd>{entry.on.map((reading) => <span key={reading}>{reading} <b>({kanaToHepburn(reading)})</b></span>)}</dd></div>
+              <div><dt>Kun</dt><dd>{entry.kun.length ? entry.kun.map((reading) => <span key={reading}>{reading} <b>({kanaToHepburn(reading)})</b></span>) : 'None'}</dd></div>
+            </dl>
+            <div className="kanji-example"><p>Example</p><strong lang="ja">{entry.example.word}（{entry.example.reading}）</strong><span>{kanaToHepburn(entry.example.reading)}</span><span>{entry.example.meaning}</span></div>
+          </article>)}
+        </section>)}</div>
+      </> : <>
+        <p className="content-intro">{script === 'hiragana' ? 'Used for native words and grammar.' : 'Used mostly for borrowed words and foreign names.'}</p>
+        <div className="kana-grid kana-grid-five" aria-label={`${script} basic characters`}>
         {kanaRows.flatMap((row, rowIndex) => row.map((item, columnIndex) => item
           ? <article className="kana-cell" key={`${rowIndex}-${columnIndex}-${item.character}`}><span lang="ja">{item.character}</span><small>{item.romaji}</small>{item.note ? <small>{item.note}</small> : null}</article>
           : <span aria-hidden="true" className="kana-grid-gap" key={`${rowIndex}-${columnIndex}`} />))}
-      </div>}
+        </div>
+      </>}
     </section>
   </main>;
 }
