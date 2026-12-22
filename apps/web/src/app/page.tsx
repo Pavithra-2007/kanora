@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { HowItWorks } from '@/features/landing/how-it-works';
 import { InteractiveLearning } from '@/features/landing/interactive-learning';
 import { ScrollReveal } from '@/features/landing/scroll-reveal';
+import { CinematicIntro } from '@/features/landing/cinematic-intro';
 
 function currentWordIndex() {
   return Math.floor(Date.now() / 86_400_000);
@@ -16,6 +17,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
   const wordIndex = currentWordIndex();
   return (
     <>
+      <CinematicIntro />
       {params.logout === 'unconfirmed' ? <p className="logout-banner" role="status">You are signed out here, but the server-side logout could not be confirmed.</p> : null}
       <main>
         <Hero />
