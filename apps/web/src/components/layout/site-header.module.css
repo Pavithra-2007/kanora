@@ -56,11 +56,17 @@
 .accountAction:hover { background: var(--nav-hover); }
 .logoutNotice { width: min(calc(100% - var(--space-2xl)), var(--page-width)); margin: 0 auto; padding: 0 0 var(--space-sm); color: var(--nav-text); font-size: var(--text-caption); text-align: right; }
 .publicActions { display: flex; align-items: center; gap: var(--space-sm); margin-left: auto; }
+.publicNav { display: flex; align-items: center; gap: var(--space-xxs); margin-left: auto; }
+.publicNavLink { min-height: var(--target-min); display: inline-flex; align-items: center; padding: 0 var(--space-md); border-radius: var(--radius-pill); color: var(--nav-muted); font-size: var(--text-nav); font-weight: 700; text-decoration: none; transition: color var(--transition-fast), background-color var(--transition-fast); }
+.publicNavLink:hover, .publicNavLink[aria-current="location"] { color: var(--nav-text); background: var(--nav-hover); }
 .publicLogin, .publicSignup { display: inline-flex; min-height: var(--target-min); align-items: center; justify-content: center; gap: var(--space-xs); padding: 0 var(--space-lg); border: 1px solid var(--nav-line); border-radius: var(--radius-pill); color: var(--nav-text); font-size: var(--text-caption); font-weight: 800; text-decoration: none; }
 .publicLogin svg { width: var(--icon-sm); height: var(--icon-sm); }
 .publicLogin:hover { background: var(--nav-hover); }
 .publicSignup { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-ink); }
 .publicSignup:hover { filter: brightness(1.06); }
+.menuToggle { display: none; width: var(--target-min); height: var(--target-min); align-items: center; justify-content: center; border: 1px solid var(--nav-line); border-radius: var(--radius-pill); background: var(--nav-inset); color: var(--nav-text); cursor: pointer; }
+.menuToggle svg { width: 20px; height: 20px; }
+.mobileMenu { display: none; }
 .mobileNav { display: none; }
 
 @media (max-width: 1023px) and (min-width: 768px) {
@@ -70,6 +76,7 @@
   .navLink:nth-child(n + 4) { display: none; }
   .headerActions { min-width: 90px; }
   .accountAction { padding: 0 var(--space-sm); }
+  .publicNavLink { padding: 0 var(--space-sm); }
 }
 
 @media (max-width: 767px) {
@@ -96,6 +103,98 @@
   .mobileLink span { max-width: 100%; text-align: center; white-space: normal; }
   .mobileLink[aria-current="page"] { color: var(--nav-active-text); background: var(--nav-active); }
   .navIcon { width: var(--icon-sm); height: var(--icon-sm); }
-  .publicActions { gap: var(--space-xs); }
-  .publicLogin, .publicSignup { padding: 0 var(--space-sm); }
+  .publicNav { display: none; }
+  .publicActions { gap: var(--space-xs); margin-left: auto; }
+  .publicLogin { display: none; }
+  .publicSignup { min-height: var(--target-min); padding: 0 var(--space-sm); }
+  .menuToggle { display: inline-flex; }
+  .mobileMenu { position: absolute; top: calc(100% + 1px); right: var(--space-sm); left: var(--space-sm); display: grid; gap: var(--space-xxs); padding: var(--space-sm); border: 1px solid var(--nav-line); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--nav-surface); box-shadow: var(--shadow-raised); opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity 180ms ease, transform 180ms ease; }
+  .mobileMenuOpen { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .mobileMenu .publicNavLink, .mobileMenuLogin, .mobileMenuSignup { min-height: 48px; display: flex; align-items: center; padding: 0 var(--space-md); border-radius: var(--radius-sm); color: var(--nav-text); font-size: var(--text-body); font-weight: 700; text-decoration: none; }
+  .mobileMenu .publicNavLink:hover, .mobileMenu .publicNavLink[aria-current="location"] { background: var(--nav-hover); }
+  .mobileMenuLogin { border: 1px solid var(--nav-line); }
+  .mobileMenuSignup { justify-content: center; background: var(--color-primary); color: var(--color-primary-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileMenu { transition: none; }
+}
+
+/* Public landing header */
+.publicHeader {
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 5px 22px rgb(48 37 47 / 5%);
+}
+.publicHeader .inner { position: relative; min-height: 100px; gap: 26px; }
+.publicBrand { margin-right: auto; }
+.lightBrand, .darkBrand { width: 150px; height: 75px; object-fit: contain; }
+.darkBrand { display: none; }
+.publicHeader .publicNav { margin: 0; }
+.sakuraNavigation { position: relative; isolation: isolate; gap: 4px; }
+.sakuraBranch { position: absolute; width: 190px; height: 38px; right: -4px; top: -23px; pointer-events: none; }
+.branchLines { stroke: var(--pine); stroke-width: 1.6; }
+.blossomPetal { fill: #eaa0af; stroke: #cb748d; stroke-width: .65; }
+.blossomCenter { fill: #a96c62; }
+.sakuraMark { width: 18px; height: 18px; flex: 0 0 auto; fill: #dc91a4; }
+.sakuraMark circle { fill: #99596d; }
+.publicHeader .publicNavLink {
+  gap: 7px;
+  color: var(--ink-soft);
+  border: 1px solid transparent;
+  padding: 0 12px;
+  font-size: 15px;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.publicHeader .publicNavLink:hover, .publicHeader .publicNavLink[aria-current="location"] {
+  color: var(--color-primary-ink);
+  background: var(--color-primary-soft);
+  border-color: var(--line);
+}
+.publicHeader .publicNavLink:hover { transform: translateY(-2px); }
+.publicHeader .publicActions { margin: 0; }
+.publicHeader .publicLogin { color: var(--ink); border-color: var(--line); }
+.publicHeader .publicLogin:hover { background: var(--paper-warm); }
+.publicHeader .publicSignup { color: var(--color-action-text); background: var(--color-action); border-color: var(--color-action); }
+.headerPetals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.headerPetals span {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 10px;
+  border-radius: 85% 10% 85% 20%;
+  background: #e8a0b0;
+  opacity: 0;
+  animation: header-petal-fall 9s linear infinite;
+}
+.headerPetals span:nth-child(1) { left: 49%; animation-delay: -2s; }
+.headerPetals span:nth-child(2) { left: 58%; animation-delay: -6s; animation-duration: 11s; }
+.headerPetals span:nth-child(3) { left: 69%; animation-delay: -4s; }
+.headerPetals span:nth-child(4) { left: 79%; animation-delay: -8s; animation-duration: 12s; }
+.headerPetals span:nth-child(5) { left: 92%; animation-delay: -1s; animation-duration: 10s; }
+@keyframes header-petal-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-25deg); }
+  15%, 75% { opacity: .55; }
+  100% { opacity: 0; transform: translate(18px, 115px) rotate(130deg); }
+}
+@media (prefers-color-scheme: dark) {
+  .lightBrand { display: none; }
+  .darkBrand { display: block; }
+}
+@media (max-width: 767px) {
+  .publicHeader .inner { min-height: var(--nav-mobile-height); gap: 10px; }
+  .publicBrand .lightBrand, .publicBrand .darkBrand { width: 100px; height: 50px; }
+  .publicHeader .publicNav { display: none; }
+  .publicHeader .publicActions { margin-left: auto; }
+  .publicHeader .menuToggle { color: var(--ink); background: var(--surface); border-color: var(--line); }
+  .publicHeader .mobileMenu { background: var(--paper); border-color: var(--line); }
+  .publicHeader .mobileMenu .publicNavLink, .publicHeader .mobileMenuLogin { color: var(--ink); }
+  .publicHeader .mobileMenu .publicNavLink:hover, .publicHeader .mobileMenu .publicNavLink[aria-current="location"] { background: var(--color-primary-soft); }
+  .publicHeader .mobileMenuSignup { color: var(--color-action-text); background: var(--color-action); }
+  .headerPetals span:nth-child(n + 3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .headerPetals { display: none; }
+  .publicHeader .publicNavLink { transition: none; transform: none; }
 }

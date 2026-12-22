@@ -48,17 +48,17 @@ function GardenIllustration() {
 
 export function Hero() {
   return (
-    <section className={styles.hero}>
+    <section className={styles.hero} id="top">
       <div className={styles.inner}>
         <div className={styles.copy}>
           <p className={styles.eyebrow}><span /> A calmer way to learn Japanese</p>
           <h1>Make room for <em>Japanese.</em></h1>
           <p className={styles.intro}>Build a thoughtful foundation with clear lessons, steady practice, and the culture that gives each word its place.</p>
           <div className={styles.actions}>
-            <Link className={styles.primaryAction} href="/login">Log in <span aria-hidden="true">↗</span></Link>
-            <Link className={styles.signupAction} href="/register">Sign up</Link>
+            <Link className={styles.primaryAction} href="/register">Start learning <span aria-hidden="true">↗</span></Link>
+            <a className={styles.signupAction} href="#learning-path">Explore learning path</a>
           </div>
-          <div className={styles.exploreLinks}><a className={styles.secondaryAction} href="#learning-path">Explore the learning path</a><a className={styles.secondaryAction} href="#approach">Why KANORA</a></div>
+          <div className={styles.exploreLinks}><a className={styles.secondaryAction} href="#approach">Why KANORA</a><span className={styles.exploreNote}>Lessons, practice, and culture in one calm place</span></div>
           <p className={styles.caption}><span aria-hidden="true">あ</span> A beginner-friendly place to start, one small step at a time.</p>
         </div>
         <GardenIllustration />

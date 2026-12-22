@@ -1,0 +1,23 @@
+.section { padding: 94px 0 100px; background: var(--paper); }
+.inner { width: min(calc(100% - 64px), var(--page-width)); margin: 0 auto; }
+.eyebrow { margin: 0 0 10px; color: var(--pine); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.inner h2 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(32px, 4vw, 46px); font-weight: 500; letter-spacing: -.04em; }
+.intro { max-width: 580px; margin: 14px 0 0; color: var(--ink-soft); font-size: 16px; line-height: 1.7; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 48px; }
+.step { position: relative; min-height: 205px; padding: 22px 34px 0 0; }
+.step + .step { padding-left: 34px; border-left: 1px solid var(--line); }
+.number { color: var(--sakura); font-size: 12px; font-weight: 850; letter-spacing: .14em; }
+.icon { display: grid; width: 50px; height: 50px; place-items: center; margin-top: 15px; border-radius: 16px; background: var(--sakura-soft); color: var(--color-primary-ink); }
+.icon svg { width: 24px; height: 24px; }
+.connector { position: absolute; top: 64px; right: 18px; width: 34px; height: 1px; background: var(--line); }
+.step h3 { max-width: 290px; margin: 19px 0 8px; color: var(--ink); font-size: 19px; line-height: 1.35; }
+.step p { max-width: 310px; margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
+@media (max-width: 760px) {
+  .section { padding: 72px 0; }
+  .inner { width: min(calc(100% - 40px), 600px); }
+  .steps { grid-template-columns: 1fr; margin-top: 34px; }
+  .step, .step + .step { min-height: auto; padding: 20px 0 24px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .step h3 { max-width: none; }
+  .step p { max-width: none; }
+  .connector { display: none; }
+}

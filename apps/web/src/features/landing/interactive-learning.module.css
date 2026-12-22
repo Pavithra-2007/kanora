@@ -1,0 +1,69 @@
+.section { padding: 98px 0 105px; background: var(--surface); }
+.inner { width: min(calc(100% - 64px), var(--page-width)); margin: 0 auto; }
+.sectionIntro { max-width: 690px; }
+.eyebrow { margin: 0 0 11px; color: var(--pine); font-size: 12px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.sectionIntro h2 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(34px, 4.3vw, 50px); font-weight: 500; letter-spacing: -.045em; }
+.sectionIntro > p:last-child { max-width: 620px; margin: 13px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.75; }
+.learningGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 39px; align-items: stretch; }
+.panel, .wordCard { min-width: 0; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--shadow-card); }
+.panelTop, .wordMeta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink-muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.flashcard { position: relative; width: 100%; min-height: 244px; display: grid; place-items: center; margin-top: 18px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: radial-gradient(circle at 50% 32%, var(--color-primary-soft), transparent 58%), var(--surface); color: var(--ink); cursor: pointer; font: inherit; perspective: 900px; transition: transform 180ms ease, border-color 180ms ease; }
+.flashcard:hover { border-color: var(--sakura); transform: translateY(-2px); }
+.cardFace, .cardFaceBack { display: flex; min-height: 202px; flex-direction: column; align-items: center; justify-content: center; gap: 13px; transition: opacity 180ms ease, transform 220ms ease; }
+.cardFaceBack { position: absolute; opacity: 0; transform: rotateY(90deg); }
+.flipped .cardFace { opacity: 0; transform: rotateY(-90deg); }
+.flipped .cardFaceBack { opacity: 1; transform: rotateY(0); }
+.glyph { color: var(--color-primary-ink); font-family: var(--font-display); font-size: 92px; line-height: 1; }
+.reading { color: var(--pine); font-size: 21px; font-weight: 750; }
+.meaning { color: var(--ink); font-family: var(--font-display); font-size: 42px; }
+.cardHint { color: var(--ink-muted); font-size: 13px; }
+.cardTools { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.iconButton { width: 46px; height: 46px; display: inline-grid; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--color-primary-ink); cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+.iconButton:hover { background: var(--sakura-soft); transform: translateY(-1px); }
+.iconButton:active { transform: scale(.96); }
+.iconButton svg { width: 19px; height: 19px; }
+.cardDots { display: flex; align-items: center; gap: 7px; }
+.cardDots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.cardDots .dotActive { background: var(--sakura); }
+.quizQuestion { margin: 26px 0 3px; color: var(--ink); font-family: var(--font-display); font-size: 25px; line-height: 1.35; }
+.quizQuestion span { color: var(--color-primary-ink); }
+.quizReading { margin: 0; color: var(--ink-muted); font-size: 14px; }
+.quizChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.choice { min-height: 52px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; text-align: left; transition: border-color 150ms ease, background 150ms ease, transform 150ms ease; }
+.choice:hover { border-color: var(--sakura); transform: translateY(-1px); }
+.choiceCorrect { border-color: var(--color-matcha); background: var(--color-matcha-soft); color: var(--color-ink); }
+.choiceWrong { border-color: var(--color-danger); background: var(--color-danger-soft); color: var(--color-ink); }
+.quizHint, .feedback { min-height: 24px; margin: 14px 0 0; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+.feedback { padding: 10px 12px; border-radius: var(--radius-sm); }
+.feedbackCorrect { background: var(--color-matcha-soft); color: var(--color-matcha); }
+.feedbackWrong { background: var(--color-danger-soft); color: var(--color-danger); }
+.tryAgain { min-height: 44px; margin-top: 8px; padding: 0 8px; border: 0; background: transparent; color: var(--color-primary-ink); cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.wordCard { grid-column: 1 / -1; padding: 29px; background: var(--color-primary-soft); }
+.wordMeta { color: var(--color-primary-ink); }
+.wordMeta span:last-child { color: var(--sakura); font-family: var(--font-display); font-size: 17px; letter-spacing: .04em; }
+.wordHeading { display: flex; align-items: center; gap: 20px; margin-top: 22px; }
+.wordJapanese { color: var(--color-primary-ink); font-family: var(--font-display); font-size: 70px; line-height: 1; }
+.wordHeading div { flex: 1; }
+.wordReading { margin: 0 0 3px; color: var(--ink-soft); font-size: 14px; }
+.wordHeading h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 27px; }
+.wordCard blockquote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 24px 0 0; padding: 17px 0 0; border-top: 1px solid color-mix(in srgb, var(--color-primary-ink) 17%, transparent); color: var(--ink); font-size: 16px; }
+.wordCard blockquote span:first-child { font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+.wordCard blockquote small { color: var(--ink-soft); font-size: 13px; }
+.wordCard blockquote span:last-child { margin-left: auto; color: var(--ink-soft); }
+.wordNote { margin: 15px 0 0; color: var(--ink-soft); font-size: 13px; line-height: 1.55; }
+@media (max-width: 760px) {
+  .section { padding: 72px 0 78px; }
+  .inner { width: min(calc(100% - 40px), 600px); }
+  .learningGrid { grid-template-columns: 1fr; }
+  .wordCard { grid-column: auto; }
+}
+@media (max-width: 420px) {
+  .panel, .wordCard { padding: 18px; }
+  .wordHeading { gap: 12px; }
+  .wordJapanese { font-size: 58px; }
+  .wordCard blockquote { display: grid; gap: 6px; }
+  .wordCard blockquote span:last-child { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flashcard, .cardFace, .cardFaceBack, .iconButton, .choice { transition: none; }
+}
