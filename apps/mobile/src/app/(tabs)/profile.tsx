@@ -8,8 +8,8 @@ import { BorderRadius, Spacing } from '@/constants/theme';
 import { calculateLearningStats } from '@/features/profile/profile-stats';
 import { logoutAccount } from '@/services/auth-api';
 import { useAuthStore } from '@/store/auth-store';
-import { hiraganaMicroLessons } from '@/features/kana/micro-lessons';
-import { useKanaProgressStore } from '@/store/kana-progress-store';
+import { hiraganaMicroLessons, katakanaMicroLessons } from '@/features/kana/micro-lessons';
+import { useKanaProgressStore, type KanaUnitProgress } from '@/store/kana-progress-store';
 import { useLearningPreferencesStore, type JlptLevel } from '@/store/learning-preferences-store';
 import { useAppTheme } from '@/theme';
 
@@ -49,11 +49,35 @@ export default function ProfileScreen() {
   }, [loadPreferences, loadProgress]);
   useEffect(() => { void Promise.all([loadProgress(), loadPreferences()]).catch(() => setLoadError(true)); }, [loadPreferences, loadProgress]);
 
-  const unitProgress = progress.hiragana.unitProgress;
+  const unitProgress: Record<string, KanaUnitProgress> = useMemo(() => Object.fromEntries([
+    ...Object.entries(progress.hiragana.unitProgress).map(([id, value]) => [`hiragana:${id}`, value]),
+    ...Object.entries(progress.katakana.unitProgress).map(([id, value]) => [`katakana:${id}`, value]),
+  ]), [progress.hiragana.unitProgress, progress.katakana.unitProgress]);
   const stats = useMemo(() => calculateLearningStats(unitProgress), [unitProgress]);
   const initials = user?.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '🌸';
   const dataLoaded = progressLoaded && preferencesLoaded;
   const selectedGoal = jlptGoal ?? 'N5';
+  const activityCalendar = useMemo(() => {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const activeDays = new Set(Object.values(unitProgress).flatMap((unit) => {
+      if (!unit.completedAt || !unit.completed) return [];
+      const date = new Date(unit.completedAt);
+      return Number.isNaN(date.getTime()) ? [] : [getLocalDayKey(date)];
+    }));
+    return {
+      month: now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
+      days: [
+        ...Array.from({ length: firstDay.getDay() }, () => null),
+        ...Array.from({ length: daysInMonth }, (_, index) => {
+          const day = index + 1;
+          const date = new Date(now.getFullYear(), now.getMonth(), day);
+          return { day, active: activeDays.has(getLocalDayKey(date)), today: day === now.getDate() };
+        }),
+      ],
+    };
+  }, [unitProgress]);
 
   async function inviteFriend() {
     if (sharing) return;
@@ -85,8 +109,8 @@ export default function ProfileScreen() {
 
   const achievements = [
     { title: 'First blossom', description: 'Pass your first Hiragana unit.', current: Math.min(stats.completedUnits, 1), target: 1 },
-    { title: 'Steady learner', description: 'Complete five Hiragana units.', current: Math.min(stats.completedUnits, 5), target: 5 },
-    { title: 'Hiragana foundation', description: 'Complete all ten Hiragana units.', current: Math.min(stats.completedUnits, hiraganaMicroLessons.length), target: hiraganaMicroLessons.length },
+    { title: 'Steady learner', description: 'Complete five kana units.', current: Math.min(stats.completedUnits, 5), target: 5 },
+    { title: 'Hiragana foundation', description: 'Complete all ten Hiragana units.', current: Math.min(Object.values(progress.hiragana.unitProgress).filter((unit) => unit.completed).length, hiraganaMicroLessons.length), target: hiraganaMicroLessons.length },
     { title: 'Three-day rhythm', description: 'Keep a three-day learning streak.', current: Math.min(stats.streak, 3), target: 3 },
   ];
 
@@ -103,6 +127,7 @@ export default function ProfileScreen() {
         <View style={styles.profileIdentity}>
           <AppText variant="heading3">{user?.name ?? 'Your learner profile'}</AppText>
           {user ? <AppText variant="bodySmall" tone={theme.secondaryText}>{user.email}</AppText> : null}
+          <AppText variant="caption" tone={theme.primaryDark}>JLPT learning goal · {selectedGoal} {jlptLabels[selectedGoal]}</AppText>
           <AppText variant="caption" tone={theme.secondaryText}>{isAuthenticated ? 'KANORA learner' : 'Learning on this device'}</AppText>
         </View>
         {!isAuthenticated ? (
@@ -117,16 +142,29 @@ export default function ProfileScreen() {
           <AppCard style={styles.statsCard}>
             <View style={styles.sectionHeading}>
               <AppText variant="heading3">Learning statistics</AppText>
-              <AppText variant="caption" tone={theme.secondaryText}>From your saved Hiragana practice</AppText>
+              <AppText variant="caption" tone={theme.secondaryText}>From your saved kana practice</AppText>
             </View>
             <View style={styles.statsGrid}>
-              <StatItem label="Units complete" value={`${stats.completedUnits}/${hiraganaMicroLessons.length}`} />
+              <StatItem label="Units complete" value={`${stats.completedUnits}/${hiraganaMicroLessons.length + katakanaMicroLessons.length}`} />
               <StatItem label="Learning streak" value={`${stats.streak} ${stats.streak === 1 ? 'day' : 'days'}`} />
               <StatItem label="Today’s units" value={`${stats.todayProgress}`} />
               <StatItem label="Quiz accuracy" value={stats.accuracy === null ? 'Not enough data' : `${stats.accuracy}%`} />
             </View>
             <View style={[styles.progressTrack, { backgroundColor: theme.surfaceSecondary }]}>
-              <View style={[styles.progressFill, { backgroundColor: theme.primary, width: `${stats.completedUnits / hiraganaMicroLessons.length * 100}%` }]} />
+              <View style={[styles.progressFill, { backgroundColor: theme.primary, width: `${stats.completedUnits / (hiraganaMicroLessons.length + katakanaMicroLessons.length) * 100}%` }]} />
+            </View>
+          </AppCard>
+
+          <AppCard style={styles.calendarCard}>
+            <View style={styles.sectionHeading}>
+              <AppText variant="heading3">Study days</AppText>
+              <AppText variant="caption" tone={theme.secondaryText}>{activityCalendar.month} · completed units</AppText>
+            </View>
+            <View style={styles.calendarWeekdays}>
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => <AppText key={`${day}-${index}`} variant="caption" tone={theme.secondaryText} style={styles.calendarWeekday}>{day}</AppText>)}
+            </View>
+            <View style={styles.calendarGrid}>
+              {activityCalendar.days.map((cell, index) => cell ? <View key={`day-${cell.day}`} accessibilityLabel={`${activityCalendar.month} ${cell.day}${cell.active ? ', studied' : ''}`} style={[styles.calendarDay, { backgroundColor: cell.active ? theme.primary : theme.surfaceSecondary, borderColor: cell.today ? theme.accent : 'transparent' }]}><AppText variant="caption" tone={cell.active ? theme.onPrimary : theme.secondaryText}>{cell.day}</AppText></View> : <View key={`empty-${index}`} style={styles.calendarDay} />)}
             </View>
           </AppCard>
 
@@ -260,6 +298,10 @@ function GoalControl({
   );
 }
 
+function getLocalDayKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 const styles = StyleSheet.create({
   content: { paddingVertical: Spacing.lg, gap: Spacing.md },
   profileCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
@@ -269,6 +311,11 @@ const styles = StyleSheet.create({
   sectionHeading: { gap: Spacing.xxs },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   statItem: { flexBasis: '47%', flexGrow: 1, minHeight: 82, borderRadius: BorderRadius.md, padding: Spacing.sm, justifyContent: 'center', gap: Spacing.xxs },
+  calendarCard: { gap: Spacing.md },
+  calendarWeekdays: { flexDirection: 'row', justifyContent: 'space-around' },
+  calendarWeekday: { width: '13%', textAlign: 'center', fontWeight: '700' },
+  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.xs },
+  calendarDay: { width: '14.285%', minHeight: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: BorderRadius.sm },
   progressTrack: { height: 8, borderRadius: BorderRadius.pill, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: BorderRadius.pill },
   goalCard: { gap: Spacing.md },

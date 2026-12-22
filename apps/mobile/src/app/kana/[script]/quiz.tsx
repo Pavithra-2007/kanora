@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { createKanaQuiz, isKanaScript, kanaCharts } from '@/features/kana/kana-data';
 import { KANA_PASS_SCORE, useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
+import { KanaExerciseFrame } from '@/features/kana/components/KanaExerciseFrame';
 
 export default function KanaQuizScreen() {
   const theme = useAppTheme();
@@ -105,22 +106,11 @@ export default function KanaQuizScreen() {
 
   const selectedIsCorrect = selectedOption === currentQuestion.answerIndex;
   return (
-    <ScreenContainer scrollable contentContainerStyle={styles.content}>
-      <AnimatedEntrance delay={45}>
-        <AppHeader title={`${scriptTitle} quiz`} subtitle="Take your time. Choose the sound for each character." backFallback={{ pathname: '/kana/[script]', params: { script } }} />
-      </AnimatedEntrance>
-
-      <View style={styles.progressArea}>
-        <View style={[styles.progressTrack, { backgroundColor: theme.surfaceSecondary }]}>
-          <View style={[styles.progressFill, { backgroundColor: theme.primary, width: `${((questionIndex + (selectedOption === null ? 0 : 1)) / questions.length) * 100}%` }]} />
-        </View>
-        <AppText variant="caption" tone={theme.secondaryText}>QUESTION {questionIndex + 1} OF {questions.length} · {correctCount} CORRECT SO FAR</AppText>
-      </View>
-
+    <KanaExerciseFrame title={`${scriptTitle} quiz`} question={questionIndex + 1} total={questions.length} actionLabel={questionIndex === questions.length - 1 ? 'See lesson summary' : 'Continue'} actionDisabled={selectedOption === null} onAction={goNext}>
       <AnimatedEntrance key={currentQuestion.id} delay={50}>
         <AppCard style={styles.questionCard}>
           <AppText variant="caption" tone={theme.primaryDark}>WHAT SOUND DOES THIS MAKE?</AppText>
-          <AppText variant="display" style={styles.promptCharacter}>{currentQuestion.character}</AppText>
+            <AppText variant="display" tone={theme.text} style={styles.promptCharacter}>{currentQuestion.character}</AppText>
           <View style={styles.options}>
             {currentQuestion.options.map((option, index) => {
               const isAnswer = index === currentQuestion.answerIndex;
@@ -145,14 +135,11 @@ export default function KanaQuizScreen() {
           {selectedOption !== null ? <AnswerFeedback
             key={`${currentQuestion.id}-${selectedOption}`}
             correct={selectedIsCorrect}
-            message={selectedIsCorrect ? 'That’s right. Nice reading.' : `Not quite. ${currentQuestion.character} is ${currentQuestion.options[currentQuestion.answerIndex]}.`}
+            message={selectedIsCorrect ? 'よくできました! Correct' : `もう一度 Try again · ${currentQuestion.character} is ${currentQuestion.options[currentQuestion.answerIndex]}.`}
           /> : null}
-          {selectedOption !== null ? (
-            <AppButton label={questionIndex === questions.length - 1 ? 'See my result' : 'Next question'} onPress={goNext} />
-          ) : null}
         </AppCard>
       </AnimatedEntrance>
-    </ScreenContainer>
+    </KanaExerciseFrame>
   );
 }
 

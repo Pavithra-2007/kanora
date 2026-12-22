@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AnimatedEntrance } from '@/components/common/AnimatedEntrance';
-import { AppBackButton, AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
+import { AppButton, AppCard, AppHeader, AppText, ScreenContainer } from '@/components/common';
 import { BorderRadius, Spacing } from '@/constants/theme';
 import {
   createMicroLessonQuiz,
@@ -14,6 +14,7 @@ import {
 } from '@/features/kana/micro-lessons';
 import { isKanaScript } from '@/features/kana/kana-data';
 import { SpeakJapaneseButton } from '@/features/kana/components/SpeakJapaneseButton';
+import { KanaExerciseFrame } from '@/features/kana/components/KanaExerciseFrame';
 import { useKanaProgressStore } from '@/store/kana-progress-store';
 import { useAppTheme } from '@/theme';
 
@@ -40,6 +41,10 @@ export default function KanaMicroLessonScreen() {
   const [correctCount, setCorrectCount] = useState(0);
   const [answerReviews, setAnswerReviews] = useState<AnswerReview[]>([]);
   const [result, setResult] = useState<QuizResult | null>(null);
+  const [matchedPairs, setMatchedPairs] = useState<number[]>([]);
+  const [selectedKanaPair, setSelectedKanaPair] = useState<number | null>(null);
+  const [selectedMeaningPair, setSelectedMeaningPair] = useState<number | null>(null);
+  const [pairMessage, setPairMessage] = useState<string | null>(null);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -78,11 +83,40 @@ export default function KanaMicroLessonScreen() {
     setCorrectCount(0);
     setAnswerReviews([]);
     setResult(null);
+    setMatchedPairs([]);
+    setSelectedKanaPair(null);
+    setSelectedMeaningPair(null);
+    setPairMessage(null);
     setPhase('quiz');
   }
 
   function chooseAnswer(option: string) {
     if (selected === null) setSelected(option);
+  }
+
+  function matchPair(kanaIndex: number, meaningIndex: number) {
+    if (kanaIndex === meaningIndex) {
+      const next = [...matchedPairs, kanaIndex];
+      setMatchedPairs(next);
+      setPairMessage(null);
+      if (next.length === activeUnit.characters.length) setSelected(currentQuestion?.answer ?? null);
+    } else {
+      setPairMessage('Those tiles do not match yet. Try another pair.');
+    }
+    setSelectedKanaPair(null);
+    setSelectedMeaningPair(null);
+  }
+
+  function selectKanaPair(index: number) {
+    if (matchedPairs.includes(index)) return;
+    if (selectedMeaningPair !== null) matchPair(index, selectedMeaningPair);
+    else setSelectedKanaPair(index);
+  }
+
+  function selectMeaningPair(index: number) {
+    if (matchedPairs.includes(index)) return;
+    if (selectedKanaPair !== null) matchPair(selectedKanaPair, index);
+    else setSelectedMeaningPair(index);
   }
 
   function continueQuiz() {
@@ -120,11 +154,11 @@ export default function KanaMicroLessonScreen() {
     const passed = result.score >= 80;
     return (
       <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppBackButton fallbackHref={{ pathname: '/kana/[script]', params: { script: unit.script } }} accessibilityLabel="Back to kana chart" />
+        <View style={[styles.resultMark, { backgroundColor: passed ? theme.successSoft : theme.primarySoft }]}><AppText variant="display" tone={passed ? theme.success : theme.primaryDark} accessibilityLabel={passed ? 'Lesson complete' : 'Review needed'}>{passed ? '✓' : '↻'}</AppText></View>
         <AnimatedEntrance>
-          <AppCard style={[styles.resultCard, { backgroundColor: passed ? theme.successSoft : theme.surface }]}>
-            <AppText variant="display" tone={passed ? theme.success : theme.primaryDark}>{passed ? '🌸' : 'もう一度'}</AppText>
-            <AppText variant="heading2" tone={passed ? theme.success : theme.text}>{passed ? 'Unit complete!' : 'A little more practice'}</AppText>
+          <AppCard style={styles.resultCard}>
+            <AppText variant="heading2" tone={passed ? theme.success : theme.primaryDark}>{passed ? 'Lesson complete' : 'もう一度 · Try again'}</AppText>
+            <AppText variant="bodyLarge">{unit.title}</AppText>
             <AppText variant="bodyMedium" tone={theme.secondaryText}>{result.correct} of {questions.length} correct · {result.score}%</AppText>
             <AppText variant="bodySmall" tone={theme.secondaryText}>
               {passed ? 'Great work. You can review this unit whenever you like.' : 'Score 80% or higher to complete this unit and unlock the next one.'}
@@ -158,28 +192,39 @@ export default function KanaMicroLessonScreen() {
 
   if (phase === 'quiz' && currentQuestion) {
     const selectedIsCorrect = selected === currentQuestion.answer;
+    const matchItems = activeUnit.characters;
+    const romanization = matchItems.find((character) => character.example.text === currentQuestion.promptText)?.example.romaji;
     return (
-      <ScreenContainer scrollable contentContainerStyle={styles.content}>
-        <AppHeader title={`Unit ${unit.order} quiz`} subtitle="Five quick questions · pass with 4 correct answers." backFallback={{ pathname: '/kana/[script]', params: { script: unit.script } }} />
-        <View style={styles.progressArea}>
-          <View style={[styles.progressTrack, { backgroundColor: theme.surfaceSecondary }]}>
-            <View style={[styles.progressFill, { backgroundColor: theme.primary, width: `${((questionIndex + (selected ? 1 : 0)) / questions.length) * 100}%` }]} />
-          </View>
-          <AppText variant="caption" tone={theme.secondaryText}>QUESTION {questionIndex + 1} OF {questions.length} · {correctCount} CORRECT SO FAR</AppText>
-        </View>
+      <KanaExerciseFrame title={`${unit.title} · ${unit.script}`} question={questionIndex + 1} total={questions.length} actionLabel={questionIndex === questions.length - 1 ? 'See lesson summary' : 'Continue'} actionDisabled={selected === null} onAction={continueQuiz}>
         <AnimatedEntrance key={currentQuestion.id}>
           <AppCard style={styles.questionCard}>
-            <AppText variant="caption" tone={theme.primaryDark}>{questionLabel(currentQuestion.type)}</AppText>
-            <AppText variant="bodyMedium">{currentQuestion.prompt}</AppText>
+            <AppText variant="caption" tone={theme.primaryDark}>{currentQuestion.type === 'word-meaning' ? 'MATCH THE PAIRS' : questionLabel(currentQuestion.type)}</AppText>
+            <AppText variant="bodyMedium">{currentQuestion.type === 'word-meaning' ? 'Match each Japanese word with its English meaning.' : currentQuestion.prompt}</AppText>
             <View style={styles.questionPrompt}>
-              <AppText variant={currentQuestion.type === 'word-meaning' || currentQuestion.type === 'word-reading' ? 'heading2' : 'display'} style={styles.promptText}>
-                {currentQuestion.type === 'listening' ? '…' : currentQuestion.promptText}
-              </AppText>
+              {currentQuestion.type !== 'word-meaning' ? <View style={styles.wordPrompt}>
+                <AppText variant={currentQuestion.type === 'word-reading' ? 'heading2' : 'display'} tone={theme.text} style={styles.promptText}>{currentQuestion.type === 'listening' ? '…' : currentQuestion.promptText}</AppText>
+                {romanization ? <AppText variant="bodySmall" tone={theme.secondaryText}>{romanization}</AppText> : null}
+              </View> : null}
               {currentQuestion.type === 'listening' ? (
                 <SpeakJapaneseButton text={currentQuestion.promptText} label="quiz sound" />
               ) : null}
             </View>
-            <View style={styles.options}>
+            {currentQuestion.type === 'word-meaning' ? <View style={styles.matchBoard}>
+              <View style={styles.matchColumn}>
+                <AppText variant="caption" tone={theme.secondaryText} style={styles.matchLabel}>JAPANESE</AppText>
+                {matchItems.map((item, index) => <Pressable key={`j-${item.example.text}`} accessibilityRole="button" accessibilityState={{ selected: selectedKanaPair === index, disabled: matchedPairs.includes(index) }} disabled={matchedPairs.includes(index)} onPress={() => selectKanaPair(index)} style={[styles.matchTile, { backgroundColor: selectedKanaPair === index ? theme.primarySoft : theme.surfaceSecondary, borderColor: selectedKanaPair === index ? theme.primary : theme.border, opacity: matchedPairs.includes(index) ? 0.3 : 1 }]}>
+                  <AppText variant="heading3" tone={theme.primaryDark}>{item.example.text}</AppText>
+                  <AppText variant="caption" tone={theme.secondaryText}>{item.example.romaji}</AppText>
+                </Pressable>)}
+              </View>
+              <View style={styles.matchColumn}>
+                <AppText variant="caption" tone={theme.secondaryText} style={styles.matchLabel}>ENGLISH</AppText>
+                {matchItems.map((item, index) => <Pressable key={`e-${item.example.meaning}`} accessibilityRole="button" accessibilityState={{ selected: selectedMeaningPair === index, disabled: matchedPairs.includes(index) }} disabled={matchedPairs.includes(index)} onPress={() => selectMeaningPair(index)} style={[styles.matchTile, { backgroundColor: selectedMeaningPair === index ? theme.primarySoft : theme.surfaceSecondary, borderColor: selectedMeaningPair === index ? theme.primary : theme.border, opacity: matchedPairs.includes(index) ? 0.3 : 1 }]}>
+                  <AppText variant="bodySmall" tone={theme.text}>{item.example.meaning}</AppText>
+                </Pressable>)}
+              </View>
+              {pairMessage ? <AppText variant="caption" tone={theme.error} accessibilityRole="status">{pairMessage}</AppText> : null}
+            </View> : <View style={styles.options}>
               {currentQuestion.choices.map((choice) => {
                 const isAnswer = choice === currentQuestion.answer;
                 const isSelected = choice === selected;
@@ -192,7 +237,7 @@ export default function KanaMicroLessonScreen() {
                     onPress={() => chooseAnswer(choice)}
                     style={({ pressed }) => [
                       styles.option,
-                      { borderColor: selected !== null && isAnswer ? theme.success : isSelected ? theme.error : theme.border },
+                      { borderColor: selected !== null && isAnswer ? theme.success : isSelected ? theme.primary : theme.border },
                       isSelected && { backgroundColor: selectedIsCorrect ? theme.successSoft : theme.primarySoft },
                       pressed && styles.pressed,
                     ]}>
@@ -200,21 +245,18 @@ export default function KanaMicroLessonScreen() {
                   </Pressable>
                 );
               })}
-            </View>
+            </View>}
             {selected !== null ? (
               <View style={[styles.feedback, { backgroundColor: selectedIsCorrect ? theme.successSoft : theme.surfaceSecondary }]}>
                 <AppText variant="bodySmall" tone={selectedIsCorrect ? theme.success : theme.error} accessibilityRole="alert">
-                  {selectedIsCorrect ? 'That’s right!' : `Not quite. The answer is ${currentQuestion.answer}.`}
+                  {selectedIsCorrect ? 'よくできました! Correct' : `もう一度 Try again · The answer is ${currentQuestion.answer}.`}
                 </AppText>
                 <AppText variant="caption" tone={theme.secondaryText}>{currentQuestion.explanation}</AppText>
               </View>
             ) : null}
-            {selected !== null ? (
-              <AppButton label={questionIndex === questions.length - 1 ? 'See my results' : 'Next question'} onPress={continueQuiz} />
-            ) : null}
           </AppCard>
         </AnimatedEntrance>
-      </ScreenContainer>
+      </KanaExerciseFrame>
     );
   }
 
@@ -297,9 +339,10 @@ const styles = StyleSheet.create({
   quizStartCard: { gap: Spacing.sm, marginTop: Spacing.xs },
   questionCard: { gap: Spacing.md },
   questionPrompt: { minHeight: 80, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
-  promptText: { textAlign: 'center', color: '#49343D', flexShrink: 1 },
+  promptText: { textAlign: 'center', flexShrink: 1 },
+  wordPrompt: { alignItems: 'center', gap: Spacing.xxs },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  option: { minWidth: '46%', minHeight: 56, flexGrow: 1, paddingHorizontal: Spacing.xs, borderWidth: 1, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },
+  option: { width: '48%', minHeight: 64, flexGrow: 1, paddingHorizontal: Spacing.xs, borderWidth: 1, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center' },
   optionText: { textAlign: 'center' },
   pressed: { opacity: 0.8 },
   feedback: { padding: Spacing.md, borderRadius: BorderRadius.md, gap: Spacing.xs },
@@ -307,4 +350,9 @@ const styles = StyleSheet.create({
   reviewCard: { gap: Spacing.xs },
   reviewTitle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   actionGroup: { gap: Spacing.sm, marginTop: Spacing.sm },
+  matchBoard: { gap: Spacing.md },
+  matchColumn: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: Spacing.xs },
+  matchLabel: { width: '100%', fontWeight: '700' },
+  matchTile: { width: '48%', minHeight: 54, borderWidth: 1, borderRadius: BorderRadius.md, alignItems: 'center', justifyContent: 'center', padding: Spacing.xs },
+  resultMark: { width: 76, height: 76, borderRadius: BorderRadius.pill, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
 });

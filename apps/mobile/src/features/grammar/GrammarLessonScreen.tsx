@@ -24,6 +24,8 @@ export default function GrammarLessonScreen() {
   const record = usePracticeChapterStore((state) => id ? state.grammarAttempts[id] : undefined);
   const [answers, setAnswers] = useState<Partial<Record<ExerciseKey, string>>>({});
   const [builtTokens, setBuiltTokens] = useState<number[]>([]);
+  const [buildChecked, setBuildChecked] = useState(false);
+  const [buildFeedback, setBuildFeedback] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => { void load(); }, [load]);
@@ -40,6 +42,15 @@ export default function GrammarLessonScreen() {
     setAnswers((current) => ({ ...current, [key]: answer }));
     setResult(null);
     setMessage(null);
+    setBuildChecked(false);
+    setBuildFeedback(null);
+  }
+
+  function checkBuildAnswer() {
+    setBuildChecked(true);
+    setBuildFeedback(JSON.stringify(buildAnswer) === JSON.stringify(currentLesson.build.solution)
+      ? 'よくできました! Correct'
+      : `もう一度 Try again · ${currentLesson.build.solution.join(' ')}`);
   }
 
   function checkAnswers() {
@@ -65,6 +76,8 @@ export default function GrammarLessonScreen() {
   function resetPractice() {
     setAnswers({});
     setBuiltTokens([]);
+    setBuildChecked(false);
+    setBuildFeedback(null);
     setResult(null);
     setMessage(null);
   }
@@ -117,11 +130,13 @@ export default function GrammarLessonScreen() {
           {builtTokens.length ? buildAnswer.map((token, index) => <View key={`${index}-${token}`} style={[styles.selectedToken, { backgroundColor: theme.primarySoft }]}><AppText variant="button" tone={theme.primaryDark}>{token}</AppText></View>) : <AppText variant="caption" tone={theme.secondaryText}>Your sentence will appear here.</AppText>}
         </View>
         <View style={styles.tokenTray}>
-          {currentLesson.build.tokens.map((token, index) => <Pressable key={`${token}-${index}`} disabled={builtTokens.includes(index)} accessibilityRole="button" accessibilityState={{ disabled: builtTokens.includes(index) }} onPress={() => { setBuiltTokens((current) => [...current, index]); setResult(null); setMessage(null); }} style={[styles.token, { backgroundColor: theme.surface, borderColor: theme.border }, builtTokens.includes(index) && styles.tokenUsed]}>
+          {currentLesson.build.tokens.map((token, index) => <Pressable key={`${token}-${index}`} disabled={builtTokens.includes(index)} accessibilityRole="button" accessibilityState={{ disabled: builtTokens.includes(index) }} onPress={() => { setBuiltTokens((current) => [...current, index]); setResult(null); setMessage(null); setBuildChecked(false); setBuildFeedback(null); }} style={[styles.token, { backgroundColor: theme.surface, borderColor: theme.border }, builtTokens.includes(index) && styles.tokenUsed]}>
             <AppText variant="button" tone={theme.text}>{token}</AppText>
           </Pressable>)}
         </View>
-        <AppButton label="Undo last piece" variant="ghost" size="small" disabled={!builtTokens.length} onPress={() => { setBuiltTokens((current) => current.slice(0, -1)); setResult(null); setMessage(null); }} />
+        <AppButton label="Undo last piece" variant="ghost" size="small" disabled={!builtTokens.length} onPress={() => { setBuiltTokens((current) => current.slice(0, -1)); setResult(null); setMessage(null); setBuildChecked(false); setBuildFeedback(null); }} />
+        <AppButton label="Check answer" variant="outline" disabled={builtTokens.length !== currentLesson.build.solution.length} onPress={checkBuildAnswer} />
+        {buildChecked && buildFeedback ? <AppText variant="bodySmall" tone={JSON.stringify(buildAnswer) === JSON.stringify(currentLesson.build.solution) ? theme.success : theme.error} accessibilityRole="status">{buildFeedback}</AppText> : null}
       </AppCard>
 
       <AppCard variant="flat" style={styles.quizCard}>

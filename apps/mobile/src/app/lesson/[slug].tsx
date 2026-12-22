@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -30,6 +30,8 @@ export default function LessonScreen() {
 
   const item = lesson.data;
   const destination = lessonDestinations[item.slug] ?? fallbackDestination;
+  const answeredCount = item.exercises.filter((exercise) => answers[exercise.id] !== undefined).length;
+  const correctCount = item.exercises.filter((exercise) => answers[exercise.id] === exercise.answerIndex).length;
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.content}>
       <AnimatedEntrance>
@@ -96,7 +98,7 @@ export default function LessonScreen() {
               <AppCard style={styles.exerciseCard}>
                 <AppText variant="caption" tone={theme.primaryDark}>QUESTION {index + 1}</AppText>
                 <AppText variant="subheading">{exercise.question}</AppText>
-                {exercise.options.map((option, optionIndex) => {
+                <View style={styles.options}>{exercise.options.map((option, optionIndex) => {
                   const isCorrect = selected !== undefined && optionIndex === exercise.answerIndex;
                   const isWrongSelection = selected === optionIndex && optionIndex !== exercise.answerIndex;
                   return (
@@ -110,14 +112,14 @@ export default function LessonScreen() {
                         { borderColor: isCorrect ? theme.success : isWrongSelection ? theme.error : theme.border },
                         selected === optionIndex && { backgroundColor: theme.primarySoft },
                       ]}>
-                      <AppText variant="bodySmall">{option}</AppText>
+                      <AppText variant="bodySmall" tone={isWrongSelection ? theme.error : theme.text}>{option}</AppText>
                     </Pressable>
                   );
-                })}
+                })}</View>
                 {selected !== undefined ? <AnswerFeedback
                   key={`${exercise.id}-${selected}`}
                   correct={selected === exercise.answerIndex}
-                  message={`${selected === exercise.answerIndex ? 'That’s right. ' : 'Not quite. '}${exercise.explanation}`}
+                  message={`${selected === exercise.answerIndex ? 'よくできました! Correct. ' : `もう一度 Try again · Correct answer: ${exercise.options[exercise.answerIndex]}. `}${exercise.explanation}`}
                 /> : null}
               </AppCard>
               </AnimatedEntrance>
@@ -125,6 +127,14 @@ export default function LessonScreen() {
           })}
         </View>
       ) : null}
+
+      {item.exercises.length > 0 && answeredCount === item.exercises.length ? <AppCard style={styles.completionCard}>
+        <AppText variant="display" tone={theme.success} accessibilityLabel="Lesson complete">✓</AppText>
+        <AppText variant="heading2">Lesson complete</AppText>
+        <AppText variant="bodyMedium" tone={theme.secondaryText}>{correctCount} of {item.exercises.length} correct</AppText>
+        <AppText variant="caption" tone={theme.secondaryText}>This summary is for this visit; lesson completion is not saved to your account.</AppText>
+        <Link href="/(tabs)/lessons" asChild><AppButton label="Continue" /></Link>
+      </AppCard> : null}
 
     </ScreenContainer>
   );
@@ -139,7 +149,9 @@ const styles = StyleSheet.create({
   example: { gap: Spacing.xs, padding: Spacing.md, borderRadius: 14 },
   exerciseSection: { gap: Spacing.md, marginTop: Spacing.md },
   exerciseCard: { gap: Spacing.sm },
-  option: { minHeight: 46, borderWidth: 1, borderRadius: 12, justifyContent: 'center', paddingHorizontal: Spacing.md },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  option: { width: '48%', minHeight: 52, flexGrow: 1, borderWidth: 1, borderRadius: 12, justifyContent: 'center', paddingHorizontal: Spacing.md },
+  completionCard: { alignItems: 'center', gap: Spacing.sm },
   destinationCard: { gap: Spacing.sm, overflow: 'hidden' },
   destinationHero: { width: '100%', height: 164, borderRadius: 16 },
   cityHero: { minHeight: 110, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: Spacing.xs },
