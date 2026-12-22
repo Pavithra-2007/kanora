@@ -1,6 +1,6 @@
 # KANORA Deployment Guide
 
-KANORA's active applications are the Express API in `apps/backend/` and the Expo mobile app in `apps/mobile/`. The repository root uses npm workspaces.
+KANORA uses npm workspaces for the Express API in `apps/backend/`, the Expo app in `apps/mobile/`, and the independent Next.js website in `apps/web/`.
 
 ## Backend API
 
@@ -26,6 +26,10 @@ Build and distribute Android and iOS apps through the Expo release process used 
 
 The mobile app also has an Expo web target. Configure its production API origin and ensure that origin is allowed by backend CORS when the browser calls the API directly.
 
+## Next.js website
+
+Build the web workspace with `npm run web:build` and start it with `npm run web:start` from the repository root. Configure the website's application settings in its hosting environment. See the [web guide](../apps/web/README.md) for local settings and [architecture](ARCHITECTURE.md) for request flow.
+
 ## Release checks
 
 Run these workspace checks from the repository root before release:
@@ -35,6 +39,11 @@ npm run mobile:typecheck
 npm run mobile:lint
 npm run backend:typecheck
 npm run backend:build
+npm run test --workspace=kanora-api
+npm run web:lint
+npm run web:typecheck
+npm run test --workspace=kanora-web
+npm run web:build
 ```
 
 Also verify authentication, lesson loading, Sakura configuration if enabled, and the health endpoint against the deployment environment.

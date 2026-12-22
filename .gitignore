@@ -35,5 +35,7 @@ migrate_working_dir/
 # Node API dependencies and compiled output
 **/node_modules/
 **/.next/
+**/.expo/
+**/dist/
 **/*.tsbuildinfo
 /apps/backend/dist/

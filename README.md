@@ -1,39 +1,76 @@
 # KANORA
 
-KANORA is a Japanese learning project. The active applications are organized as npm workspaces:
+KANORA is a Japanese learning platform with a native Expo app, an independent Next.js website, and an Express API. It brings beginner lessons, kana practice, learning progress, and Sakura Sensei into one project.
 
-- `apps/web/` — Independent Next.js, React, and TypeScript website.
-- `apps/mobile/` — Expo, React Native, and TypeScript app for Android and iOS.
-- `apps/backend/` — Express and TypeScript API backed by MongoDB.
+## Explore the project
 
-The website has its own desktop-first navigation and responsive landing page. It is separate from the Expo mobile app.
+| Website | Mobile app (Expo web preview) |
+| --- | --- |
+| ![KANORA website landing page](docs/images/web-landing.png) | ![KANORA mobile welcome screen](docs/images/mobile-welcome.png) |
+
+The mobile screenshot shows the Expo web preview at phone width. Native layouts may differ by device.
+
+## Features
+
+- **Lessons** — Browse published N5 lessons, examples and checks from the API.
+- **Characters** — Explore hiragana, katakana and starter kanji, with reading and practice tools where available.
+- **Practice** — Work through kana and grammar exercises in the mobile app. Available activities vary between the mobile and web apps.
+- **Progress** — Mobile tracks selected learning activity locally. Some progress is device specific and is not synced to the account.
+- **Sakura Sensei** — Ask Japanese learning questions through the backend when the AI provider is configured. Availability depends on the provider and network.
+- **Web** — A separate responsive website with an interactive public learning preview and signed-in learning pages.
+
+## Technology and structure
+
+| Location | Stack | Purpose |
+| --- | --- | --- |
+| `apps/mobile` | Expo, React Native, TypeScript, Expo Router | Android, iOS and Expo web preview |
+| `apps/web` | Next.js, React, TypeScript, CSS Modules | Independent website |
+| `apps/backend` | Node.js, Express, TypeScript, MongoDB | API, lesson data and Sakura integration |
+| `packages` | npm workspace directory | Reserved for shared packages |
+| `docs` | Markdown | Architecture, deployment and content notes |
+
+See the [architecture guide](docs/ARCHITECTURE.md) for how the applications communicate.
 
 ## Getting started
 
-Install dependencies from the repository root:
+Install Node.js 24 and npm, and have a MongoDB instance available for the API. Run the following from the repository root:
 
 ```sh
-npm install
+npm ci
 ```
 
-Configure local environment files from their examples without committing private values:
+Use the existing application configuration examples in `apps/backend`, `apps/mobile` and `apps/web` to set up your local environments. The [web guide](apps/web/README.md) and [mobile guide](apps/mobile/README.md) describe their respective settings. The backend needs a working database connection before it starts.
 
-- Backend: copy `apps/backend/.env.example` to `apps/backend/.env` and configure MongoDB and the JWT secret.
-- Mobile: copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL` to the reachable backend origin.
-
-Start the API and mobile app in separate terminals from the repository root:
+Start each service in a separate terminal:
 
 ```sh
 npm run backend:dev
-npm run mobile:start
 ```
 
-Start the website from the repository root with:
+```sh
+npm run mobile:start
+```
 
 ```sh
 npm run web:dev
 ```
 
-Other workspace commands include `npm run web:build`, `npm run web:lint`, `npm run web:typecheck`, `npm run mobile:android`, `npm run mobile:ios`, `npm run mobile:lint`, `npm run backend:build`, and `npm run backend:typecheck`.
+Open the website at `http://localhost:3000`. Use the Expo terminal to open a supported device, emulator or web preview. A physical phone needs an API address reachable from that phone.
 
-See [website setup](apps/web/README.md), [mobile setup](apps/mobile/README.md), [deployment notes](docs/DEPLOYMENT.md), [Sakura setup](docs/SAKURA_SENSEI_SETUP.md), and [content references](docs/CONTENT_REFERENCES.md).
+To populate the database with the included lessons, review the target database first, then run `npm run backend:seed:lessons`. This writes lesson records to the configured database.
+
+## Checks
+
+```sh
+npm run mobile:lint
+npm run mobile:typecheck
+npm run backend:typecheck
+npm run backend:build
+npm run test --workspace=kanora-api
+npm run web:lint
+npm run web:typecheck
+npm run test --workspace=kanora-web
+npm run web:build
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow. Additional references include [deployment](docs/DEPLOYMENT.md), [Sakura setup](docs/SAKURA_SENSEI_SETUP.md) and [learning content sources](docs/CONTENT_REFERENCES.md).
